@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EM Enzo Dual BMS</title>
+    <meta name="theme-color" content="#0b1120">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Enzo BMS">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306b6d4'/%3E%3Cpath d='M36 8L14 36h16l-2 20 22-28H34l2-20z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <style>
+        /* --- Pure Inline CSS (No External CDN) --- */
+        :root {
+            --bg-body: #050a14;
+            --bg-app: #0b1120;
+            --bg-card: #131c31;
+            --bg-inset: #0a101f;
+            --border: rgba(148, 163, 184, 0.16);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --cyan: #22d3ee;
+            --cyan-bg: rgba(34, 211, 238, 0.14);
+            --purple: #c084fc;
+            --purple-bg: rgba(192, 132, 252, 0.14);
+            --emerald: #34d399;
+            --emerald-bg: rgba(52, 211, 153, 0.14);
+            --amber: #fbbf24;
+            --amber-bg: rgba(251, 191, 36, 0.14);
+            --rose: #fb7185;
+            --rose-bg: rgba(251, 113, 133, 0.14);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Sarabun", sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            line-height: 1.4;
+        }
+        .app {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            background: var(--bg-app);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 155px;
+            position: relative;
+        }
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 17, 32, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.25);
+        }
+        .brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .brand-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+            flex-shrink: 0;
+        }
+        .dot.live { background: var(--emerald); }
+        .dot.cyan { background: var(--cyan); }
+        .dot.purple { background: var(--purple); }
+        .dot.warn { background: var(--amber); }
+        .dot.err { background: var(--rose); }
+
+        .btn-wake {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 7px 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-wake.active {
+            border-color: rgba(34, 211, 238, 0.5);
+            color: var(--cyan);
+            background: var(--cyan-bg);
+        }
+
+        /* Main & Tabs */
+        main {
+            flex: 1;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .tab-panel.active {
+            display: flex;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+        }
+        .card-hero {
+            background: linear-gradient(145deg, #17233b 0%, #0f172a 100%);
+            border-color: rgba(34, 211, 238, 0.22);
+        }
+        .card-ant { border-color: rgba(34, 211, 238, 0.25); }
+        .card-jk { border-color: rgba(192, 132, 252, 0.25); }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .badge.cyan { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(34, 211, 238, 0.35); }
+        .badge.purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(192, 132, 252, 0.35); }
+        .badge.green { background: var(--emerald-bg); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+        .badge.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+        .badge.red { background: var(--rose-bg); color: var(--rose); border-color: rgba(251, 113, 133, 0.35); }
+
+        .hero-soc-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+        .soc-big {
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+        }
+        .soc-unit {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--cyan);
+            margin-left: 3px;
+        }
+        .volt-big {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            text-align: right;
+        }
+        .sub-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: var(--bg-inset);
+            border-radius: 999px;
+            overflow: hidden;
+            padding: 2px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6, #34d399);
+            transition: width 0.35s ease;
+        }
+
+        /* Grids */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .inset-box {
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+        }
+        .inset-box.center { text-align: center; padding: 8px 4px; }
+        .label-xs { font-size: 10px; color: var(--text-muted); }
+        .val-md { font-size: 15px; font-weight: 700; margin-top: 2px; color: #e2e8f0; }
+        .val-lg { font-size: 22px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+        .val-sm { font-size: 13px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
+
+        /* Alert Banner */
+        .alert-banner {
+            display: none;
+            background: var(--amber-bg);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            border-radius: 16px;
+            padding: 10px 12px;
+            font-size: 12px;
+        }
+        .alert-banner.show { display: block; }
+
+        /* Buttons */
+        .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+        .btn {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #1e293b;
+            color: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-flex { flex: 1; }
+        .btn-cyan { background: #06b6d4; color: #051018; border-color: #22d3ee; }
+        .btn-purple { background: #a855f7; color: #fff; border-color: #c084fc; }
+        .btn-danger { background: rgba(159, 18, 57, 0.45); color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+        .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 10px; }
+        .btn-save {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            background: linear-gradient(90deg, #06b6d4, #2563eb);
+            border: none;
+            color: #fff;
+            border-radius: 14px;
+        }
+        .hidden { display: none !important; }
+
+        /* Forms & Inputs */
+        .field { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+        .field label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        select, input[type="number"] {
+            width: 100%;
+            background: var(--bg-inset);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 12px;
+            padding: 9px 11px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #06b6d4;
+            height: 6px;
+            cursor: pointer;
+        }
+
+        /* Toggle Switch */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: #334155;
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .switch.on { background: #06b6d4; }
+        .switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s;
+        }
+        .switch.on .switch-knob { transform: translateX(20px); }
+
+        /* 20S Cell Voltage Grid */
+        .cell-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+            margin-top: 10px;
+        }
+        .cell-item {
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 8px;
+        }
+        .cell-item.max { border-color: rgba(52, 211, 153, 0.5); background: rgba(6, 78, 59, 0.25); }
+        .cell-item.min { border-color: rgba(251, 191, 36, 0.45); background: rgba(120, 53, 15, 0.25); }
+        .cell-item.alert { border-color: rgba(251, 113, 133, 0.55); background: rgba(136, 19, 55, 0.3); }
+        .cell-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+        .cell-bar {
+            width: 100%;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .cell-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--cyan);
+            border-radius: 999px;
+        }
+
+        /* Debug Log */
+        details.log-card { padding: 0; overflow: hidden; }
+        details.log-card summary {
+            padding: 14px 16px;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        details.log-card summary::-webkit-details-marker { display: none; }
+        .log-body {
+            border-top: 1px solid var(--border);
+            padding: 10px 14px 14px;
+        }
+        .log-box {
+            background: #050a14;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            max-height: 240px;
+            overflow-y: auto;
+            font-size: 10px;
+            line-height: 1.45;
+            word-break: break-all;
+            margin-top: 8px;
+        }
+        .log-TX { color: #fbbf24; }
+        .log-RX { color: #22d3ee; }
+        .log-INFO { color: #cbd5e1; }
+        .log-ERR { color: #fb7185; }
+
+        /* Toast */
+        #toastBox {
+            position: fixed;
+            top: 66px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+        }
+        .toast {
+            background: #1e293b;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+        }
+        .toast.err { border-color: rgba(251, 113, 133, 0.6); color: #fecdd3; background: #4c0519; }
+        .toast.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; background: #064e3b; }
+        .toast.warn { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; background: #451a03; }
+
+        /* Bottom Nav */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 460px;
+            background: rgba(11, 17, 32, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            padding: 8px 8px 10px;
+            z-index: 50;
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .nav-btn.active {
+            color: var(--cyan);
+            background: var(--cyan-bg);
+        }
+        .text-cyan { color: var(--cyan); }
+        .text-purple { color: var(--purple); }
+        .text-green { color: var(--emerald); }
+        .text-amber { color: var(--amber); }
+        .text-red { color: var(--rose); }
+
+        /* v5: Over-temp alert, GPS, Peak & History */
+        .alert-banner.danger {
+            background: var(--rose-bg);
+            border-color: rgba(251, 113, 133, 0.55);
+            color: #fecdd3;
+        }
+        .quick-ble-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .speed-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 8px 0 10px;
+        }
+        .speed-big {
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+        }
+        .history-item {
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 11px;
+            margin-top: 8px;
+            font-size: 11px;
+        }
+        .history-head {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-size: 10px;
+        }
+        .history-vals {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        /* v6: Charging View (Bar style) & Auto-Log */
+        .chg-view {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chg-view.show {
+            display: flex;
+        }
+        .chg-card {
+            background: linear-gradient(160deg, #064e3b 0%, #0b1120 65%, #0f172a 100%);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            border-radius: 24px;
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .chg-pct {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1;
+            color: #ecfdf5;
+            margin: 6px 0;
+        }
+        .chg-bar-track {
+            width: 100%;
+            height: 36px;
+            background: rgba(5, 10, 20, 0.75);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 18px;
+            padding: 4px;
+            margin: 14px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .chg-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #059669, #34d399, #22d3ee);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+        }
+        .chg-bar-label {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+        }
+        .chg-stat-big {
+            font-size: 26px;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 2px;
+        }
+        .autolog-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--emerald);
+            background: var(--emerald-bg);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 999px;
+            padding: 3px 8px;
+        }
+        .autolog-pill.off {
+            color: var(--text-muted);
+            background: #1e293b;
+            border-color: var(--border);
+        }
+        .hidden-view {
+            display: none !important;
+        }
+
+        /* v9: Animated Battery Graphic with Flowing Energy */
+        .chg-battery-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 14px 0 12px;
+        }
+        .chg-battery-body {
+            position: relative;
+            flex: 1;
+            height: 48px;
+            background: rgba(5, 10, 20, 0.85);
+            border: 2px solid rgba(52, 211, 153, 0.65);
+            border-radius: 14px;
+            padding: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.25);
+        }
+        .chg-battery-cap {
+            width: 8px;
+            height: 20px;
+            background: rgba(52, 211, 153, 0.65);
+            border-radius: 0 5px 5px 0;
+            margin-left: 2px;
+            flex-shrink: 0;
+        }
+        .chg-bar-fill {
+            position: relative;
+            height: 100%;
+            width: 0%;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #059669 0%, #10b981 40%, #34d399 75%, #22d3ee 100%);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
+            overflow: hidden;
+        }
+        /* Flowing diagonal energy stripes inside filled bar */
+        .chg-bar-fill::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                -55deg,
+                rgba(255, 255, 255, 0.26) 0px,
+                rgba(255, 255, 255, 0.26) 10px,
+                transparent 10px,
+                transparent 22px
+            );
+            background-size: 31px 100%;
+            animation: chgStripes 0.9s linear infinite;
+        }
+        /* Glowing pulse wave sweeping left-to-right */
+        .chg-bar-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -40%;
+            width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            animation: chgSweep 1.6s ease-in-out infinite;
+        }
+        .chg-flow-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6ee7b7;
+            margin-top: -4px;
+            margin-bottom: 10px;
+        }
+        .chg-arrows {
+            display: inline-flex;
+            align-items: center;
+            gap: 1px;
+            font-size: 13px;
+            line-height: 1;
+        }
+        .chg-arrows span {
+            opacity: 0.2;
+            animation: chgArrowFlow 1.2s infinite;
+        }
+        .chg-arrows span:nth-child(2) { animation-delay: 0.2s; }
+        .chg-arrows span:nth-child(3) { animation-delay: 0.4s; }
+        .chg-bolt {
+            display: inline-flex;
+            animation: chgBoltPulse 1s ease-in-out infinite alternate;
+        }
+        @keyframes chgStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 31px 0; }
+        }
+        @keyframes chgSweep {
+            0% { left: -45%; }
+            100% { left: 105%; }
+        }
+        @keyframes chgArrowFlow {
+            0%, 100% { opacity: 0.2; transform: translateX(0); color: #34d399; }
+            50% { opacity: 1; transform: translateX(2px); color: #a7f3d0; }
+        }
+        @keyframes chgBoltPulse {
+            0% { transform: scale(0.95); filter: drop-shadow(0 0 2px #34d399); }
+            100% { transform: scale(1.15); filter: drop-shadow(0 0 8px #22d3ee); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </div>
+                <div style="min-width:0;">
+                    <div class="brand-title">EM Enzo Dual BMS</div>
+                    <div class="brand-status">
+                        <span id="hdrDot" class="dot"></span>
+                        <span id="hdrStatus">รอเชื่อมต่อ BLE • 20S NMC</span>
+                    </div>
+                </div>
+            </div>
+            <button id="wakeBtn" type="button" class="btn-wake" onclick="toggleWakeLock()">
+                <span id="wakeText">จอค้าง: ปิด</span>
+            </button>
+        </header>
+
+        <div id="toastBox"></div>
+
+        <main>
+            <!-- TAB 1: OVERVIEW (ภาพรวม) -->
+            <section id="tab-overview" class="tab-panel active">
+                <div id="packDeltaAlert" class="alert-banner">
+                    <strong>แจ้งเตือนแรงดันแบต 2 ลูกไม่เท่ากัน!</strong>
+                    <div id="packDeltaAlertText" style="margin-top:2px;">ส่วนต่างแรงดันเกินค่าที่ตั้งไว้</div>
+                </div>
+
+                <div id="tempAlert" class="alert-banner danger">
+                    <strong>แจ้งเตือนอุณหภูมิแบตเตอรี่สูง!</strong>
+                    <div id="tempAlertText" style="margin-top:2px;">อุณหภูมิเกินค่าที่ตั้งไว้</div>
+                </div>
+
+                <!-- Top Quick BLE Connect Buttons -->
+                <div class="quick-ble-bar">
+                    <button id="topAntBtn" type="button" class="btn btn-cyan btn-sm" onclick="connectOrDisconnectBLE('ant')">เชื่อมต่อ ANT BMS</button>
+                    <button id="topJkBtn" type="button" class="btn btn-purple btn-sm" onclick="connectOrDisconnectBLE('jk')">เชื่อมต่อ JK BMS</button>
+                </div>
+
+                <!-- v6: Dedicated Charging View (shown automatically when charging) -->
+                <div id="chargingView" class="chg-view">
+                    <div class="chg-card">
+                        <div class="row-between" style="justify-content:center;gap:8px;margin-bottom:6px;">
+                            <span id="chgModePill" class="badge green">กำลังชาร์จไฟเข้า</span>
+                            <span id="chgVoltPill" class="badge cyan mono">-- V</span>
+                        </div>
+                        <div class="chg-pct mono"><span id="chgSocPct">--</span><span style="font-size:24px;color:var(--emerald);margin-left:2px;">%</span></div>
+                        <div id="chgAhText" class="sub-text mono" style="font-size:12px;color:#d1fae5;">-- / 88.0 Ah</div>
+
+                        <!-- v9: Animated Battery Graphic with Flowing Energy -->
+                        <div class="chg-battery-wrap">
+                            <div class="chg-battery-body">
+                                <div id="chgBarFill" class="chg-bar-fill"></div>
+                                <div id="chgBarLabel" class="chg-bar-label mono">--%</div>
+                            </div>
+                            <div class="chg-battery-cap"></div>
+                        </div>
+                        <div class="chg-flow-strip">
+                            <span class="chg-bolt">⚡</span>
+                            <span>กำลังส่งไฟเข้าแบตเตอรี่</span>
+                            <span class="chg-arrows"><span>›</span><span>›</span><span>›</span></span>
+                        </div>
+
+                        <!-- Current & kW -->
+                        <div class="grid-2" style="margin-top:8px;">
+                            <div class="inset-box" style="padding:12px 10px;">
+                                <div class="label-xs">กระแสเข้า (A)</div>
+                                <div id="chgCurrA" class="chg-stat-big mono text-green">--</div>
+                            </div>
+                            <div class="inset-box" style="padding:12px 10px;">
+                                <div class="label-xs">กำลังชาร์จ (kW)</div>
+                                <div id="chgPowerKw" class="chg-stat-big mono text-cyan">--</div>
+                            </div>
+                        </div>
+
+                        <!-- ETA -->
+                        <div class="inset-box" style="margin-top:8px;padding:12px;">
+                            <div class="label-xs">เวลาที่ใช้จนชาร์จเต็ม (ETA)</div>
+                            <div id="chgEtaMain" class="mono" style="font-size:22px;font-weight:800;color:#fff;margin-top:2px;">--</div>
+                            <div id="chgEtaClock" class="sub-text mono" style="margin-top:2px;">--</div>
+                        </div>
+
+                        <!-- Individual Pack Current & Temps during Charging -->
+                        <div class="grid-2" style="margin-top:8px;">
+                            <div class="inset-box" style="padding:10px;">
+                                <div class="label-xs text-cyan" style="font-weight:700;">ANT (กระแส / อุณหภูมิ)</div>
+                                <div id="chgAntCurr" class="val-sm mono" style="margin-top:3px;">--</div>
+                                <div id="chgAntTemp" class="label-xs mono" style="margin-top:3px;">--</div>
+                            </div>
+                            <div class="inset-box" style="padding:10px;">
+                                <div class="label-xs text-purple" style="font-weight:700;">JK (กระแส / อุณหภูมิ)</div>
+                                <div id="chgJkCurr" class="val-sm mono" style="margin-top:3px;">--</div>
+                                <div id="chgJkTemp" class="label-xs mono" style="margin-top:3px;">--</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:12px;">
+                            <button type="button" class="btn btn-sm" style="width:100%;" onclick="toggleChargingPeek(true)">ดูหน้าภาพรวมปกติชั่วคราว</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wrapper for normal Overview view -->
+                <div id="normalOverviewContent" style="display:flex;flex-direction:column;gap:12px;">
+                    <div id="chgPeekBanner" class="hidden-view">
+                        <button type="button" class="btn btn-cyan btn-sm" style="width:100%;" onclick="toggleChargingPeek(false)">กลับไปหน้าสถานะการชาร์จ</button>
+                    </div>
+
+                <div class="card card-hero">
+                    <div class="row-between">
+                        <div>
+                            <div id="ovTitle" style="font-size:12px;font-weight:700;color:var(--cyan);">ภาพรวมระบบขนาน 72V 88Ah</div>
+                            <div id="ovSub" class="sub-text" style="margin-top:1px;">รวมแบตเตอรี่ 2 ลูก (44Ah + 44Ah)</div>
+                        </div>
+                        <span id="ovFlowBadge" class="badge">รอเชื่อมต่อ BLE</span>
+                    </div>
+
+                    <div class="hero-soc-row">
+                        <div>
+                            <div><span id="ovSoc" class="soc-big mono">--</span><span class="soc-unit">%</span></div>
+                            <div class="sub-text">คงเหลือ <strong id="ovRemAh" class="mono" style="color:#fff;">--</strong> / <span id="ovTotalCap" class="mono">88.0</span> Ah</div>
+                        </div>
+                        <div>
+                            <div class="volt-big mono"><span id="ovAvgV">--</span><span style="font-size:13px;color:var(--text-muted);margin-left:3px;">V</span></div>
+                            <div class="sub-text" style="text-align:right;">แรงดันเฉลี่ย (Pack Avg)</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="ovSocBar" class="progress-fill"></div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="inset-box">
+                            <div class="label-xs">กระแสรวม (A)</div>
+                            <div id="ovCurr" class="val-md mono">--</div>
+                        </div>
+                        <div class="inset-box">
+                            <div class="label-xs">กำลังไฟ (W)</div>
+                            <div id="ovPower" class="val-md mono">--</div>
+                        </div>
+                        <div class="inset-box">
+                            <div class="label-xs">ต่างระหว่างลูก</div>
+                            <div id="ovPackDelta" class="val-md mono">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charge ETA Card -->
+                <div class="card">
+                    <div class="row-between">
+                        <div>
+                            <div style="font-size:13px;font-weight:700;">เวลาชาร์จโดยประมาณจนเต็ม (ETA)</div>
+                            <div id="etaSub" class="sub-text" style="margin-top:1px;">เผื่อช่วง CV Taper +10%</div>
+                        </div>
+                        <span id="etaBadge" class="badge">ไม่ได้ชาร์จ</span>
+                    </div>
+                    <div class="inset-box row-between" style="margin-top:10px;">
+                        <span id="etaMain" class="mono" style="font-size:16px;font-weight:700;">ไม่ได้ชาร์จ</span>
+                        <span id="etaClock" class="sub-text" style="margin-top:0;">--</span>
+                    </div>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <div class="inset-box row-between" style="padding:7px 10px;">
+                            <span class="label-xs text-cyan" style="font-weight:700;">ANT:</span>
+                            <span id="etaAntMini" class="mono" style="font-size:11px;">--</span>
+                        </div>
+                        <div class="inset-box row-between" style="padding:7px 10px;">
+                            <span class="label-xs text-purple" style="font-weight:700;">JK:</span>
+                            <span id="etaJkMini" class="mono" style="font-size:11px;">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPS Speed, Trip & Est. Range Card -->
+                <div class="card">
+                    <div class="row-between">
+                        <div>
+                            <div style="font-size:13px;font-weight:700;">ความเร็ว & ระยะทาง (GPS)</div>
+                            <div id="gpsStatus" class="sub-text" style="margin-top:1px;">GPS ปิดอยู่ • แตะเปิดเพื่อวัดความเร็ว</div>
+                        </div>
+                        <button id="gpsBtn" type="button" class="btn btn-sm" onclick="toggleGPS()">เปิด GPS</button>
+                    </div>
+                    <div class="speed-row">
+                        <div>
+                            <span id="gpsSpeed" class="speed-big mono">0</span>
+                            <span style="font-size:13px;color:var(--cyan);font-weight:600;margin-left:3px;">km/h</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="label-xs">ระยะทางคงเหลือโดยประมาณ</div>
+                            <div class="mono" style="font-size:20px;font-weight:700;color:var(--emerald);"><span id="estRangeKm">--</span> <span style="font-size:11px;color:var(--text-muted);">km</span></div>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="inset-box center">
+                            <div class="label-xs">วิ่งไปแล้ว</div>
+                            <div id="tripKm" class="val-sm mono">0.00 km</div>
+                        </div>
+                        <div class="inset-box center">
+                            <div class="label-xs">ใช้ไปรอบนี้</div>
+                            <div id="tripAhUsed" class="val-sm mono text-amber">0.0 Ah</div>
+                        </div>
+                        <div class="inset-box center">
+                            <div class="label-xs">กินไฟเฉลี่ย</div>
+                            <div id="tripWhKm" class="val-sm mono">--</div>
+                        </div>
+                    </div>
+                    <div class="btn-row" style="margin-top:10px;">
+                        <button type="button" class="btn btn-cyan btn-sm btn-flex" onclick="saveAndResetTrip()">บันทึกสถิติ & รีเซ็ตทริป</button>
+                        <button type="button" class="btn btn-sm" onclick="resetTripOnly()">รีเซ็ต</button>
+                    </div>
+                </div>
+
+                <!-- Peak Current & Voltage Sag Card -->
+                <div class="card">
+                    <div class="row-between">
+                        <div>
+                            <div style="font-size:13px;font-weight:700;">บันทึกกระแสพีค & แรงดันตก</div>
+                            <div class="sub-text" style="margin-top:1px;">เก็บค่าสูงสุด/ต่ำสุดของรอบวิ่งปัจจุบัน</div>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="resetPeaks()">ล้างค่าพีค</button>
+                    </div>
+                    <div class="grid-3" style="margin-top:10px;">
+                        <div class="inset-box center">
+                            <div class="label-xs">กระแสพีค (A)</div>
+                            <div id="peakCurrA" class="val-sm mono text-amber">--</div>
+                        </div>
+                        <div class="inset-box center">
+                            <div class="label-xs">กำลังพีค (W)</div>
+                            <div id="peakPowerW" class="val-sm mono text-amber">--</div>
+                        </div>
+                        <div class="inset-box center">
+                            <div class="label-xs">แรงดันต่ำสุด (V)</div>
+                            <div id="minPackV" class="val-sm mono text-red">--</div>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <div class="inset-box row-between" style="padding:7px 10px;">
+                            <span class="label-xs text-cyan" style="font-weight:700;">ANT:</span>
+                            <span id="antPeakMini" class="mono" style="font-size:10px;">--A / --V</span>
+                        </div>
+                        <div class="inset-box row-between" style="padding:7px 10px;">
+                            <span class="label-xs text-purple" style="font-weight:700;">JK:</span>
+                            <span id="jkPeakMini" class="mono" style="font-size:10px;">--A / --V</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Card: ANT BMS -->
+                <div class="card card-ant" style="cursor:pointer;" onclick="switchTab('ant')">
+                    <div class="row-between">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span id="antQDot" class="dot"></span>
+                            <div>
+                                <div style="font-size:13px;font-weight:700;">ลูกที่ 1 (ใต้เบาะ) • ANT BMS</div>
+                                <div id="antQSpec" class="sub-text" style="margin-top:1px;">72V 44Ah • 20S NMC</div>
+                            </div>
+                        </div>
+                        <span id="antQStatus" class="badge">รอเชื่อมต่อ BLE</span>
+                    </div>
+                    <div class="grid-4" style="margin-top:10px;">
+                        <div class="inset-box center"><div class="label-xs">SoC</div><div id="antQSoc" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">แรงดัน</div><div id="antQVolt" class="val-sm mono text-cyan">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">กระแส</div><div id="antQCurr" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">Cell Delta</div><div id="antQDelta" class="val-sm mono">--</div></div>
+                    </div>
+                    <div class="inset-box row-between" style="margin-top:8px;padding:7px 10px;font-size:11px;">
+                        <span class="label-xs">อุณหภูมิ MOS / Bat</span>
+                        <span id="antQTemp" class="mono" style="font-weight:700;">--</span>
+                    </div>
+                    <div class="btn-row" style="margin-top:10px;">
+                        <button id="antQConnectBtn" type="button" class="btn btn-cyan btn-sm btn-flex" onclick="event.stopPropagation(); connectBLE('ant')">เชื่อมต่อ ANT</button>
+                        <button id="antQDisconnectBtn" type="button" class="btn btn-danger btn-sm btn-flex hidden" onclick="event.stopPropagation(); disconnectBLE('ant')">ตัดการเชื่อมต่อ ANT</button>
+                    </div>
+                </div>
+
+                <!-- Quick Card: JK BMS -->
+                <div class="card card-jk" style="cursor:pointer;" onclick="switchTab('jk')">
+                    <div class="row-between">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span id="jkQDot" class="dot"></span>
+                            <div>
+                                <div style="font-size:13px;font-weight:700;">ลูกที่ 2 (ที่วางเท้า) • JK BMS</div>
+                                <div id="jkQSpec" class="sub-text" style="margin-top:1px;">72V 44Ah • 20S NMC</div>
+                            </div>
+                        </div>
+                        <span id="jkQStatus" class="badge">รอเชื่อมต่อ BLE</span>
+                    </div>
+                    <div class="grid-4" style="margin-top:10px;">
+                        <div class="inset-box center"><div class="label-xs">SoC</div><div id="jkQSoc" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">แรงดัน</div><div id="jkQVolt" class="val-sm mono text-purple">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">กระแส</div><div id="jkQCurr" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">Cell Delta</div><div id="jkQDelta" class="val-sm mono">--</div></div>
+                    </div>
+                    <div class="inset-box row-between" style="margin-top:8px;padding:7px 10px;font-size:11px;">
+                        <span class="label-xs">อุณหภูมิ MOS / Bat</span>
+                        <span id="jkQTemp" class="mono" style="font-weight:700;">--</span>
+                    </div>
+                    <div class="btn-row" style="margin-top:10px;">
+                        <button id="jkQConnectBtn" type="button" class="btn btn-purple btn-sm btn-flex" onclick="event.stopPropagation(); connectBLE('jk')">เชื่อมต่อ JK</button>
+                        <button id="jkQDisconnectBtn" type="button" class="btn btn-danger btn-sm btn-flex hidden" onclick="event.stopPropagation(); disconnectBLE('jk')">ตัดการเชื่อมต่อ JK</button>
+                    </div>
+                </div>
+
+                <!-- Trip History Card -->
+                <details class="card log-card" open>
+                    <summary>
+                        <div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <span>สถิติการวิ่งย้อนหลัง (History)</span>
+                                <span id="autoLogBadge" class="autolog-pill off">รอเชื่อมต่อ</span>
+                            </div>
+                            <div id="histSub" class="sub-text" style="font-weight:400;margin-top:1px;">บันทึกอัตโนมัติตั้งแต่เชื่อมต่อ BLE</div>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:12px;">แตะเปิด/ปิด</span>
+                    </summary>
+                    <div class="log-body">
+                        <div class="row-between">
+                            <span class="label-xs">บันทึกล่าสุดสูงสุด 50 รอบ (เก็บในเครื่อง)</span>
+                            <button type="button" onclick="clearHistory()" style="background:none;border:none;color:var(--rose);font-size:11px;font-weight:700;cursor:pointer;">ล้างประวัติ</button>
+                        </div>
+                        <div id="historyList">
+                            <div class="sub-text" style="text-align:center;padding:12px 0;">ยังไม่มีข้อมูล • ระบบจะบันทึกอัตโนมัติเมื่อเชื่อมต่อ BMS</div>
+                        </div>
+                    </div>
+                </details>
+                </div><!-- /normalOverviewContent -->
+            </section>
+
+            <!-- TAB 2: ANT BMS -->
+            <section id="tab-ant" class="tab-panel">
+                <div class="card card-ant">
+                    <div style="font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:0.5px;">BATTERY PACK 1</div>
+                    <div style="font-size:17px;font-weight:700;margin-top:2px;">ลูกที่ 1 (ใต้เบาะ) • ANT BMS</div>
+                    <div class="sub-text"><span id="antSpec">44Ah • 20S NMC</span> • <span id="antConnLabel">รอเชื่อมต่อ BLE</span></div>
+
+                    <div class="btn-row">
+                        <button id="antConnectBtn" type="button" class="btn btn-cyan btn-flex" onclick="connectBLE('ant')">เชื่อมต่อ BLE</button>
+                        <button type="button" class="btn" onclick="reconnectBLE('ant')">ค้นหาใหม่</button>
+                        <button id="antDisconnectBtn" type="button" class="btn btn-danger hidden" onclick="disconnectBLE('ant')">ตัดการเชื่อมต่อ</button>
+                    </div>
+
+                    <div class="field">
+                        <label for="antProtoSelect">โปรโตคอล ANT BMS</label>
+                        <select id="antProtoSelect" onchange="changeAntProtocol(this.value)">
+                            <option value="classic">ANT Classic (DB DB 00 00 00 00)</option>
+                            <option value="new">ANT New (7E A1 ...)</option>
+                        </select>
+                    </div>
+                    <div class="toggle-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;">กลับเครื่องหมายกระแส ANT (+/-)</div>
+                            <div class="sub-text" style="margin-top:0;">เปิดไว้เพื่อให้ตอนชาร์จแสดงเป็นเลขบวก (+) เหมือน JK</div>
+                        </div>
+                        <button id="invertAntSwitch" type="button" class="switch on" onclick="toggleInvertAntCurrent()"><span class="switch-knob"></span></button>
+                    </div>
+
+                    <div class="grid-2" style="margin-top:12px;">
+                        <div class="inset-box">
+                            <div class="label-xs">แรงดันรวม (V)</div>
+                            <div id="antVolt" class="val-lg mono">--</div>
+                        </div>
+                        <div class="inset-box">
+                            <div class="label-xs">กระแส (A)</div>
+                            <div id="antCurr" class="val-lg mono">--</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top:8px;">
+                        <div class="inset-box center"><div class="label-xs">กำลังไฟ (W)</div><div id="antPower" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">SoC / Ah</div><div id="antSocAh" class="val-sm mono text-cyan">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">อุณหภูมิ MOS/Bat</div><div id="antTemp" class="val-sm mono">--</div></div>
+                    </div>
+
+                    <div class="inset-box row-between" style="margin-top:8px;font-size:11px;">
+                        <span class="text-green mono">Max: <strong id="antMaxCell">--</strong></span>
+                        <span class="mono">Delta: <strong id="antDelta">--</strong></span>
+                        <span class="text-red mono">Min: <strong id="antMinCell">--</strong></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="row-between">
+                        <strong style="font-size:13px;">แรงดันรายเซลล์ 20S (ANT BMS)</strong>
+                        <span class="label-xs mono">หน่วย: V</span>
+                    </div>
+                    <div id="antCells" class="cell-grid">
+                        <!-- Static 20 cells rendered directly in HTML -->
+                        <div class="cell-item"><div class="cell-top mono"><span>C01</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C02</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C03</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C04</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C05</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C06</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C07</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C08</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C09</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C10</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C11</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C12</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C13</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C14</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C15</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C16</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C17</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C18</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C19</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C20</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: JK BMS -->
+            <section id="tab-jk" class="tab-panel">
+                <div class="card card-jk">
+                    <div style="font-size:10px;font-weight:700;color:var(--purple);letter-spacing:0.5px;">BATTERY PACK 2</div>
+                    <div style="font-size:17px;font-weight:700;margin-top:2px;">ลูกที่ 2 (ที่วางเท้า) • JK BMS</div>
+                    <div class="sub-text"><span id="jkSpec">44Ah • 20S NMC</span> • <span id="jkConnLabel">รอเชื่อมต่อ BLE</span></div>
+
+                    <div class="btn-row">
+                        <button id="jkConnectBtn" type="button" class="btn btn-purple btn-flex" onclick="connectBLE('jk')">เชื่อมต่อ BLE</button>
+                        <button type="button" class="btn" onclick="reconnectBLE('jk')">ค้นหาใหม่</button>
+                        <button id="jkDisconnectBtn" type="button" class="btn btn-danger hidden" onclick="disconnectBLE('jk')">ตัดการเชื่อมต่อ</button>
+                    </div>
+
+                    <div class="grid-2" style="margin-top:12px;">
+                        <div class="inset-box">
+                            <div class="label-xs">แรงดันรวม (V)</div>
+                            <div id="jkVolt" class="val-lg mono">--</div>
+                        </div>
+                        <div class="inset-box">
+                            <div class="label-xs">กระแส (A)</div>
+                            <div id="jkCurr" class="val-lg mono">--</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top:8px;">
+                        <div class="inset-box center"><div class="label-xs">กำลังไฟ (W)</div><div id="jkPower" class="val-sm mono">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">SoC / Ah</div><div id="jkSocAh" class="val-sm mono text-purple">--</div></div>
+                        <div class="inset-box center"><div class="label-xs">อุณหภูมิ MOS/Bat</div><div id="jkTemp" class="val-sm mono">--</div></div>
+                    </div>
+
+                    <div class="inset-box row-between" style="margin-top:8px;font-size:11px;">
+                        <span class="text-green mono">Max: <strong id="jkMaxCell">--</strong></span>
+                        <span class="mono">Delta: <strong id="jkDelta">--</strong></span>
+                        <span class="text-red mono">Min: <strong id="jkMinCell">--</strong></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="row-between">
+                        <strong style="font-size:13px;">แรงดันรายเซลล์ 20S (JK BMS)</strong>
+                        <span class="label-xs mono">หน่วย: V</span>
+                    </div>
+                    <div id="jkCells" class="cell-grid">
+                        <!-- Static 20 cells rendered directly in HTML -->
+                        <div class="cell-item"><div class="cell-top mono"><span>C01</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C02</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C03</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C04</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C05</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C06</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C07</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C08</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C09</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C10</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C11</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C12</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C13</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C14</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C15</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C16</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C17</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C18</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C19</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                        <div class="cell-item"><div class="cell-top mono"><span>C20</span><strong>--</strong></div><div class="cell-bar"><div class="cell-bar-fill"></div></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SETTINGS (ตั้งค่า) -->
+            <section id="tab-settings" class="tab-panel">
+                <div class="card">
+                    <div style="font-size:14px;font-weight:700;margin-bottom:8px;">ความเสถียรการเชื่อมต่อ BLE</div>
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;">เปิดหน้าจอค้างไว้ระหว่างดูค่า</div>
+                            <div class="sub-text" style="margin-top:0;">ลดโอกาส Chrome ตัด Bluetooth ตอนจอดับ</div>
+                        </div>
+                        <button id="wakeSwitch" type="button" class="switch" onclick="toggleWakeLock()"><span class="switch-knob"></span></button>
+                    </div>
+                    <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;">เชื่อมต่อใหม่อัตโนมัติ (Auto-Reconnect)</div>
+                            <div class="sub-text" style="margin-top:0;">ต่อกลับเมื่อสัญญาณหลุดชั่วคราว</div>
+                        </div>
+                        <button id="autoSwitch" type="button" class="switch on" onclick="toggleAutoReconnect()"><span class="switch-knob"></span></button>
+                    </div>
+                    <div class="toggle-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px;">
+                        <div>
+                            <div style="font-size:12px;font-weight:600;">เปิด GPS อัตโนมัติเมื่อเปิดแอป</div>
+                            <div class="sub-text" style="margin-top:0;">เริ่มจับความเร็วและระยะทางทันทีที่เข้าแอป</div>
+                        </div>
+                        <button id="autoGPSSwitch" type="button" class="switch on" onclick="toggleAutoGPS()"><span class="switch-knob"></span></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="font-size:14px;font-weight:700;">ความจุแบตเตอรี่ & การคำนวณเวลาชาร์จ</div>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <div class="field" style="margin-top:0;">
+                            <label for="inAntCap">ความจุ ANT (Ah)</label>
+                            <input id="inAntCap" type="number" step="0.5" min="1" max="200" value="44">
+                        </div>
+                        <div class="field" style="margin-top:0;">
+                            <label for="inJkCap">ความจุ JK (Ah)</label>
+                            <input id="inJkCap" type="number" step="0.5" min="1" max="200" value="44">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <div class="row-between"><label for="inTaper">ตัวคูณเผื่อช่วง CV Taper</label><span id="lblTaper" class="mono text-green" style="font-size:12px;font-weight:700;">1.10 (+10%)</span></div>
+                        <input id="inTaper" type="range" min="1.00" max="1.30" step="0.05" value="1.10">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="font-size:14px;font-weight:700;">ตั้งค่าเกณฑ์การแจ้งเตือน</div>
+                    <div class="field">
+                        <div class="row-between"><label for="inCellDelta">เตือนเซลล์ไม่เท่ากัน (Cell Delta)</label><span id="lblCellDelta" class="mono text-cyan" style="font-size:12px;font-weight:700;">30 mV</span></div>
+                        <input id="inCellDelta" type="range" min="10" max="100" step="5" value="30">
+                    </div>
+                    <div class="field">
+                        <div class="row-between"><label for="inPackDelta">เตือนต่างระหว่างแบต 2 ลูก (Pack Delta)</label><span id="lblPackDelta" class="mono text-amber" style="font-size:12px;font-weight:700;">0.50 V</span></div>
+                        <input id="inPackDelta" type="range" min="0.1" max="2.0" step="0.1" value="0.5">
+                    </div>
+                    <div class="field">
+                        <div class="row-between"><label for="inLowSoc">เตือนแบตเตอรี่ต่ำ (Low SoC)</label><span id="lblLowSoc" class="mono text-red" style="font-size:12px;font-weight:700;">10 %</span></div>
+                        <input id="inLowSoc" type="range" min="5" max="40" step="5" value="10">
+                    </div>
+                    <div class="field">
+                        <div class="row-between"><label for="inOverTemp">เตือนอุณหภูมิสูง (Over-Temp)</label><span id="lblOverTemp" class="mono text-red" style="font-size:12px;font-weight:700;">50 °C</span></div>
+                        <input id="inOverTemp" type="range" min="35" max="75" step="5" value="50">
+                    </div>
+                    <div class="field">
+                        <div class="row-between"><label for="inWhPerKm">ค่าเฉลี่ยกินไฟสำหรับคำนวณระยะทาง</label><span id="lblWhPerKm" class="mono text-green" style="font-size:12px;font-weight:700;">30 Wh/km</span></div>
+                        <input id="inWhPerKm" type="range" min="15" max="60" step="1" value="30">
+                    </div>
+                    <button type="button" class="btn btn-save" style="margin-top:14px;" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+                </div>
+
+                <!-- Collapsible Raw BLE Debug Log -->
+                <details class="card log-card">
+                    <summary>
+                        <div>
+                            <div>Raw BLE Debug Log</div>
+                            <div class="sub-text" style="font-weight:400;margin-top:1px;">ดู TX / RX / UUID / Error ล่าสุด 80 รายการ</div>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:12px;">แตะเปิด/ปิด</span>
+                    </summary>
+                    <div class="log-body">
+                        <div class="row-between">
+                            <span class="label-xs mono"><span class="text-amber">TX</span> / <span class="text-cyan">RX</span> / INFO / <span class="text-red">ERR</span></span>
+                            <div style="display:flex;gap:12px;">
+                                <button type="button" onclick="copyLog()" style="background:none;border:none;color:var(--cyan);font-size:11px;font-weight:700;cursor:pointer;">คัดลอก Log</button>
+                                <button type="button" onclick="clearLog()" style="background:none;border:none;color:var(--rose);font-size:11px;font-weight:700;cursor:pointer;">ล้าง Log</button>
+                            </div>
+                        </div>
+                        <div id="debugLog" class="log-box mono">
+                            <div style="color:#64748b;">พร้อมทำงาน • รอเชื่อมต่อ BLE...</div>
+                        </div>
+                    </div>
+                </details>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button id="nav-overview" type="button" class="nav-btn active" onclick="switchTab('overview')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span>ภาพรวม</span>
+            </button>
+            <button id="nav-ant" type="button" class="nav-btn" onclick="switchTab('ant')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/></svg>
+                <span>ANT BMS</span>
+            </button>
+            <button id="nav-jk" type="button" class="nav-btn" onclick="switchTab('jk')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>JK BMS</span>
+            </button>
+            <button id="nav-settings" type="button" class="nav-btn" onclick="switchTab('settings')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <span>ตั้งค่า</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Global Error Capture into Raw BLE Debug Log ---
+            var logs = [];
+            function addLog(tag, dir, msg) {
+                try {
+                    var d = new Date();
+                    var ts = String(d.getHours()).padStart(2, '0') + ':' +
+                             String(d.getMinutes()).padStart(2, '0') + ':' +
+                             String(d.getSeconds()).padStart(2, '0');
+                    logs.unshift({ ts: ts, tag: tag, dir: dir, msg: String(msg) });
+                    if (logs.length > 80) logs.pop();
+                    var el = document.getElementById('debugLog');
+                    if (!el) return;
+                    el.innerHTML = logs.map(function (item) {
+                        var safe = item.msg.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        return '<div class="log-' + item.dir + '">[' + item.ts + '] [' + item.tag + '] [' + item.dir + '] ' + safe + '</div>';
+                    }).join('');
+                } catch (e) {}
+            }
+
+            window.addEventListener('error', function (ev) {
+                addLog('SYS', 'ERR', (ev.message || 'JS Error') + (ev.lineno ? ' @' + ev.lineno : ''));
+            });
+            window.addEventListener('unhandledrejection', function (ev) {
+                addLog('SYS', 'ERR', 'Promise: ' + (ev.reason ? (ev.reason.message || ev.reason) : 'Unknown'));
+            });
+
+            // --- Constants & State ---
+            var STORAGE_KEY = 'em_enzo_dual_bms_v3';
+            var BLE_SERVICES = [
+                '0000ffe0-0000-1000-8000-00805f9b34fb',
+                '0000ff00-0000-1000-8000-00805f9b34fb',
+                '0000fff0-0000-1000-8000-00805f9b34fb',
+                '0000fee7-0000-1000-8000-00805f9b34fb',
+                '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+            ];
+
+            function makePack(cap) {
+                return {
+                    connected: false,
+                    manualDisconnect: false,
+                    device: null,
+                    deviceName: '',
+                    deviceId: '',
+                    writeChar: null,
+                    notifyChar: null,
+                    pollTimer: null,
+                    capacityAh: cap,
+                    hasData: false,
+                    voltage: null,
+                    current: null,
+                    soc: null,
+                    remainingAh: null,
+                    tempMos: null,
+                    tempBat: null,
+                    cells: new Array(20).fill(null),
+                    rxBuffer: []
+                };
+            }
+
+            var state = {
+                autoReconnect: true,
+                antProtocol: 'classic',
+                invertAntCurrent: true,
+                wakeLock: null,
+                wakeLockOn: false,
+                taper: 1.10,
+                cellDeltaMv: 30,
+                packDeltaV: 0.50,
+                lowSocPct: 10,
+                overTempC: 50,
+                whPerKm: 30,
+                gpsWatchId: null,
+                autoGPS: true,
+                gpsOn: false,
+                gpsSpeedKmh: 0,
+                gpsLastLat: null,
+                gpsLastLon: null,
+                trip: {
+                    distanceKm: 0,
+                    ahUsed: 0,
+                    lastSampleMs: null,
+                    lastSampleCurrA: null,
+                    peakCurrA: 0,
+                    peakPowerW: 0,
+                    minPackV: null,
+                    antPeakA: 0,
+                    antMinV: null,
+                    jkPeakA: 0,
+                    jkMinV: null,
+                    startTime: Date.now()
+                },
+                history: [],
+                activeSessionId: null,
+                lastAutoLogMs: 0,
+                chgPeekNormal: false,
+                ant: makePack(44),
+                jk: makePack(44)
+            };
+
+            function $(id) { return document.getElementById(id); }
+            function setText(id, val) { var el = $(id); if (el) el.textContent = val; }
+            function toHex(arr) {
+                return Array.prototype.map.call(arr, function (b) {
+                    return b.toString(16).padStart(2, '0').toUpperCase();
+                }).join(' ');
+            }
+
+            function toast(msg, type) {
+                try {
+                    var box = $('toastBox');
+                    if (!box) return;
+                    var el = document.createElement('div');
+                    el.className = 'toast ' + (type || '');
+                    el.textContent = msg;
+                    box.appendChild(el);
+                    setTimeout(function () {
+                        if (el && el.parentNode) el.parentNode.removeChild(el);
+                    }, 3000);
+                } catch (e) {}
+            }
+
+            // --- Navigation ---
+            window.switchTab = function (tab) {
+                try {
+                    ['overview', 'ant', 'jk', 'settings'].forEach(function (t) {
+                        var p = $('tab-' + t);
+                        var b = $('nav-' + t);
+                        if (p) p.classList.toggle('active', t === tab);
+                        if (b) b.classList.toggle('active', t === tab);
+                    });
+                } catch (e) { addLog('UI', 'ERR', e.message); }
+            };
+
+            // --- Settings Persistence ---
+            function loadSettings() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    var s = JSON.parse(raw);
+                    if (typeof s.antCap === 'number') state.ant.capacityAh = s.antCap;
+                    if (typeof s.jkCap === 'number') state.jk.capacityAh = s.jkCap;
+                    if (typeof s.taper === 'number') state.taper = s.taper;
+                    if (typeof s.cellDeltaMv === 'number') state.cellDeltaMv = s.cellDeltaMv;
+                    if (typeof s.packDeltaV === 'number') state.packDeltaV = s.packDeltaV;
+                    if (typeof s.lowSocPct === 'number') state.lowSocPct = s.lowSocPct;
+                    if (typeof s.autoReconnect === 'boolean') state.autoReconnect = s.autoReconnect;
+                    if (typeof s.autoGPS === 'boolean') state.autoGPS = s.autoGPS;
+                    if (s.antProtocol === 'classic' || s.antProtocol === 'new') state.antProtocol = s.antProtocol;
+                    if (typeof s.invertAntCurrent === 'boolean') state.invertAntCurrent = s.invertAntCurrent;
+                    if (typeof s.antDeviceName === 'string') state.ant.deviceName = s.antDeviceName;
+                    if (typeof s.jkDeviceName === 'string') state.jk.deviceName = s.jkDeviceName;
+                    if (typeof s.antDeviceId === 'string') state.ant.deviceId = s.antDeviceId;
+                    if (typeof s.jkDeviceId === 'string') state.jk.deviceId = s.jkDeviceId;
+                    if (typeof s.overTempC === 'number') state.overTempC = s.overTempC;
+                    if (typeof s.whPerKm === 'number') state.whPerKm = s.whPerKm;
+                    if (s.trip && typeof s.trip === 'object') {
+                        Object.keys(state.trip).forEach(function (k) {
+                            if (s.trip[k] !== undefined) state.trip[k] = s.trip[k];
+                        });
+                        state.trip.lastSampleMs = null;
+                    }
+                    if (Array.isArray(s.history)) state.history = s.history.slice(0, 50);
+                } catch (e) {
+                    addLog('SYS', 'ERR', 'loadSettings: ' + e.message);
+                }
+            }
+
+            function persistSettings() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        antCap: state.ant.capacityAh,
+                        jkCap: state.jk.capacityAh,
+                        taper: state.taper,
+                        cellDeltaMv: state.cellDeltaMv,
+                        packDeltaV: state.packDeltaV,
+                        lowSocPct: state.lowSocPct,
+                        autoReconnect: state.autoReconnect,
+                        autoGPS: state.autoGPS,
+                        antProtocol: state.antProtocol,
+                        invertAntCurrent: state.invertAntCurrent,
+                        antDeviceName: state.ant.deviceName || '',
+                        jkDeviceName: state.jk.deviceName || '',
+                        antDeviceId: state.ant.deviceId || '',
+                        jkDeviceId: state.jk.deviceId || '',
+                        overTempC: state.overTempC,
+                        whPerKm: state.whPerKm,
+                        trip: {
+                            distanceKm: state.trip.distanceKm,
+                            ahUsed: state.trip.ahUsed,
+                            peakCurrA: state.trip.peakCurrA,
+                            peakPowerW: state.trip.peakPowerW,
+                            minPackV: state.trip.minPackV,
+                            antPeakA: state.trip.antPeakA,
+                            antMinV: state.trip.antMinV,
+                            jkPeakA: state.trip.jkPeakA,
+                            jkMinV: state.trip.jkMinV,
+                            startTime: state.trip.startTime
+                        },
+                        history: state.history
+                    }));
+                } catch (e) {
+                    addLog('SYS', 'ERR', 'persistSettings: ' + e.message);
+                }
+            }
+
+            window.saveSettings = function () {
+                try {
+                    state.ant.capacityAh = Math.max(1, parseFloat($('inAntCap').value) || 44);
+                    state.jk.capacityAh = Math.max(1, parseFloat($('inJkCap').value) || 44);
+                    state.taper = parseFloat($('inTaper').value) || 1.10;
+                    state.cellDeltaMv = parseInt($('inCellDelta').value, 10) || 30;
+                    state.packDeltaV = parseFloat($('inPackDelta').value) || 0.50;
+                    state.lowSocPct = parseInt($('inLowSoc').value, 10) || 10;
+                    state.overTempC = parseInt($('inOverTemp').value, 10) || 50;
+                    state.whPerKm = parseInt($('inWhPerKm').value, 10) || 30;
+                    persistSettings();
+                    syncSettingsUI();
+                    renderAll();
+                    toast('บันทึกการตั้งค่าเรียบร้อยแล้ว', 'ok');
+                } catch (e) { addLog('UI', 'ERR', e.message); }
+            };
+
+            function syncSettingsUI() {
+                try {
+                    $('inAntCap').value = state.ant.capacityAh;
+                    $('inJkCap').value = state.jk.capacityAh;
+                    $('inTaper').value = state.taper;
+                    setText('lblTaper', state.taper.toFixed(2) + ' (+' + Math.round((state.taper - 1) * 100) + '%)');
+                    setText('etaSub', 'เผื่อช่วง CV Taper +' + Math.round((state.taper - 1) * 100) + '%');
+                    $('inCellDelta').value = state.cellDeltaMv;
+                    setText('lblCellDelta', state.cellDeltaMv + ' mV');
+                    $('inPackDelta').value = state.packDeltaV;
+                    setText('lblPackDelta', state.packDeltaV.toFixed(2) + ' V');
+                    $('inLowSoc').value = state.lowSocPct;
+                    setText('lblLowSoc', state.lowSocPct + ' %');
+                    if ($('inOverTemp')) $('inOverTemp').value = state.overTempC;
+                    setText('lblOverTemp', state.overTempC + ' °C');
+                    if ($('inWhPerKm')) $('inWhPerKm').value = state.whPerKm;
+                    setText('lblWhPerKm', state.whPerKm + ' Wh/km');
+                    $('antProtoSelect').value = state.antProtocol;
+                    $('autoSwitch').classList.toggle('on', state.autoReconnect);
+                    if ($('autoGPSSwitch')) $('autoGPSSwitch').classList.toggle('on', state.autoGPS);
+                    if ($('invertAntSwitch')) $('invertAntSwitch').classList.toggle('on', state.invertAntCurrent);
+                } catch (e) {}
+            }
+
+            window.changeAntProtocol = function (val) {
+                state.antProtocol = val;
+                persistSettings();
+                addLog('ANT', 'INFO', 'Protocol switched to: ' + val);
+                if (state.ant.connected) pollOnce('ant');
+            };
+
+            window.toggleAutoReconnect = function () {
+                state.autoReconnect = !state.autoReconnect;
+                $('autoSwitch').classList.toggle('on', state.autoReconnect);
+                persistSettings();
+                toast(state.autoReconnect ? 'เปิดเชื่อมต่อใหม่อัตโนมัติแล้ว' : 'ปิดเชื่อมต่อใหม่อัตโนมัติแล้ว', '');
+            };
+
+            window.toggleInvertAntCurrent = function () {
+                state.invertAntCurrent = !state.invertAntCurrent;
+                if ($('invertAntSwitch')) $('invertAntSwitch').classList.toggle('on', state.invertAntCurrent);
+                if (state.ant.current !== null) state.ant.current = -state.ant.current;
+                persistSettings();
+                renderAll();
+                toast(state.invertAntCurrent ? 'เปิดกลับเครื่องหมายกระแส ANT (+/-) แล้ว' : 'ปิดกลับเครื่องหมายกระแส ANT แล้ว', 'ok');
+            };
+
+            // --- Wake Lock ---
+            window.toggleWakeLock = async function () {
+                try {
+                    if (!('wakeLock' in navigator)) {
+                        toast('เบราว์เซอร์นี้ไม่รองรับ Wake Lock', 'warn');
+                        return;
+                    }
+                    if (!state.wakeLockOn) {
+                        state.wakeLock = await navigator.wakeLock.request('screen');
+                        state.wakeLockOn = true;
+                        state.wakeLock.addEventListener('release', function () {
+                            state.wakeLockOn = false;
+                            syncWakeUI();
+                        });
+                        toast('เปิดหน้าจอค้างไว้แล้ว', 'ok');
+                    } else {
+                        if (state.wakeLock) await state.wakeLock.release();
+                        state.wakeLock = null;
+                        state.wakeLockOn = false;
+                        toast('ปิดหน้าจอค้างไว้แล้ว', '');
+                    }
+                    syncWakeUI();
+                } catch (e) {
+                    addLog('SYS', 'ERR', 'WakeLock: ' + e.message);
+                    toast('เปิด Wake Lock ไม่สำเร็จ', 'err');
+                }
+            };
+
+            function syncWakeUI() {
+                setText('wakeText', state.wakeLockOn ? 'จอค้าง: เปิด' : 'จอค้าง: ปิด');
+                $('wakeBtn').classList.toggle('active', state.wakeLockOn);
+                $('wakeSwitch').classList.toggle('on', state.wakeLockOn);
+            }
+
+            // --- Debug Log Actions ---
+            window.clearLog = function () {
+                logs = [];
+                var el = $('debugLog');
+                if (el) el.innerHTML = '<div style="color:#64748b;">ล้าง Log แล้ว...</div>';
+            };
+            window.copyLog = function () {
+                try {
+                    var txt = logs.map(function (i) { return '[' + i.ts + '] [' + i.tag + '] [' + i.dir + '] ' + i.msg; }).join('\n');
+                    if (!txt) { toast('ไม่มี Log ให้คัดลอก', 'warn'); return; }
+                    var ta = document.createElement('textarea');
+                    ta.value = txt;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    toast('คัดลอก Log เรียบร้อย', 'ok');
+                } catch (e) { toast('คัดลอกไม่สำเร็จ', 'err'); }
+            };
+
+            // --- Charge ETA Calculator ---
+            function calcETA(remAh, capAh, currA, socPct) {
+                if (remAh === null || currA === null) {
+                    return { status: 'idle', main: 'ไม่ได้ชาร์จ', clock: '--', mini: '--' };
+                }
+                if ((socPct !== null && socPct >= 99.5) || (capAh - remAh) <= 0.1) {
+                    return { status: 'full', main: 'ชาร์จเต็มแล้ว', clock: '100%', mini: 'เต็มแล้ว' };
+                }
+                if (currA <= 0.5) {
+                    return { status: 'idle', main: 'ไม่ได้ชาร์จ', clock: '--', mini: '--' };
+                }
+                var missing = Math.max(0, capAh - remAh);
+                var mins = Math.max(1, Math.round((missing / currA) * state.taper * 60));
+                var h = Math.floor(mins / 60);
+                var m = mins % 60;
+                var finish = new Date(Date.now() + mins * 60000);
+                var hh = String(finish.getHours()).padStart(2, '0');
+                var mm = String(finish.getMinutes()).padStart(2, '0');
+                var dur = (h > 0 ? h + ' ชม. ' : '') + m + ' นาที';
+                return {
+                    status: 'charging',
+                    main: dur,
+                    clock: 'คาดว่าเต็ม ~' + hh + ':' + mm + ' น.',
+                    mini: dur + ' (~' + hh + ':' + mm + ')'
+                };
+            }
+
+            // --- Web Bluetooth Protocol Builders & Parsers ---
+            function buildJKCommand(cmd) {
+                var f = new Uint8Array(20);
+                f[0] = 0xAA; f[1] = 0x55; f[2] = 0x90; f[3] = 0xEB; f[4] = cmd; f[5] = 0x00;
+                var sum = 0;
+                for (var i = 0; i < 19; i++) sum += f[i];
+                f[19] = sum & 0xFF;
+                return f;
+            }
+
+            async function writeBLE(type, bytes) {
+                var pack = state[type];
+                if (!pack.connected || !pack.writeChar) return;
+                try {
+                    var payload = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+                    if (pack.writeChar.properties && pack.writeChar.properties.writeWithoutResponse) {
+                        await pack.writeChar.writeValueWithoutResponse(payload);
+                    } else {
+                        await pack.writeChar.writeValue(payload);
+                    }
+                    addLog(type.toUpperCase(), 'TX', toHex(payload));
+                } catch (e) {
+                    addLog(type.toUpperCase(), 'ERR', 'TX: ' + e.message);
+                }
+            }
+
+            function pollOnce(type) {
+                if (type === 'jk') {
+                    writeBLE('jk', buildJKCommand(0x96));
+                } else {
+                    if (state.antProtocol === 'classic') {
+                        writeBLE('ant', [0xDB, 0xDB, 0x00, 0x00, 0x00, 0x00]);
+                    } else {
+                        writeBLE('ant', [0x7E, 0xA1, 0x01, 0x00, 0x00, 0xBE, 0x18, 0x55, 0xAA, 0x55]);
+                    }
+                }
+            }
+
+            function stopPolling(type) {
+                var pack = state[type];
+                if (pack.pollTimer) { clearInterval(pack.pollTimer); pack.pollTimer = null; }
+            }
+
+            function startPolling(type) {
+                stopPolling(type);
+                var pack = state[type];
+                if (!pack.writeChar) return;
+                if (type === 'jk') {
+                    writeBLE('jk', buildJKCommand(0x97)); // Device Info once
+                    setTimeout(function () { if (pack.connected) writeBLE('jk', buildJKCommand(0x96)); }, 450);
+                } else {
+                    pollOnce('ant');
+                }
+                pack.pollTimer = setInterval(function () {
+                    if (pack.connected) pollOnce(type);
+                }, 2500);
+            }
+
+            window.connectBLE = async function (type) {
+                try {
+                    if (!navigator.bluetooth) {
+                        toast('เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth (ใช้ Chrome บน Android)', 'err');
+                        addLog(type.toUpperCase(), 'ERR', 'Web Bluetooth not supported');
+                        return;
+                    }
+                    var pack = state[type];
+                    pack.manualDisconnect = false;
+                    if (!pack.device) {
+                        addLog(type.toUpperCase(), 'INFO', 'Opening Bluetooth picker...');
+                        pack.device = await navigator.bluetooth.requestDevice({
+                            acceptAllDevices: true,
+                            optionalServices: BLE_SERVICES
+                        });
+                        if (!pack.device._enzoBound) {
+                            pack.device._enzoBound = true;
+                            pack.device.addEventListener('gattserverdisconnected', function () {
+                                onDisconnected(type);
+                            });
+                        }
+                    }
+                    await connectGatt(type);
+                } catch (e) {
+                    if (e && e.name !== 'NotFoundError') {
+                        addLog(type.toUpperCase(), 'ERR', e.message);
+                        toast('เชื่อมต่อไม่สำเร็จ: ' + e.message, 'err');
+                    }
+                }
+            };
+
+            window.reconnectBLE = async function (type) {
+                try {
+                    var pack = state[type];
+                    stopPolling(type);
+                    if (pack.device && pack.device.gatt && pack.device.gatt.connected) {
+                        pack.manualDisconnect = true;
+                        pack.device.gatt.disconnect();
+                    }
+                    pack.device = null;
+                    await window.connectBLE(type);
+                } catch (e) { addLog(type.toUpperCase(), 'ERR', e.message); }
+            };
+
+            window.disconnectBLE = function (type) {
+                try {
+                    var pack = state[type];
+                    pack.manualDisconnect = true;
+                    stopPolling(type);
+                    if (pack.device && pack.device.gatt && pack.device.gatt.connected) {
+                        pack.device.gatt.disconnect();
+                    }
+                    pack.connected = false;
+                    pack.writeChar = null;
+                    pack.notifyChar = null;
+                    if (!state.ant.connected && !state.jk.connected) {
+                        state.activeSessionId = null;
+                    }
+                    addLog(type.toUpperCase(), 'INFO', 'Disconnected by user');
+                    renderAll();
+                    toast('ตัดการเชื่อมต่อ ' + type.toUpperCase() + ' แล้ว', '');
+                } catch (e) { addLog(type.toUpperCase(), 'ERR', e.message); }
+            };
+
+            function onDisconnected(type) {
+                try {
+                    var pack = state[type];
+                    stopPolling(type);
+                    pack.connected = false;
+                    pack.writeChar = null;
+                    pack.notifyChar = null;
+                    addLog(type.toUpperCase(), 'INFO', 'GATT disconnected');
+                    renderAll();
+                    if (state.autoReconnect && !pack.manualDisconnect && pack.device) {
+                        toast(type.toUpperCase() + ' หลุด กำลังลองต่อใหม่...', 'warn');
+                        setTimeout(function () {
+                            if (!pack.connected && !pack.manualDisconnect && pack.device) {
+                                connectGatt(type).catch(function (e) {
+                                    addLog(type.toUpperCase(), 'ERR', 'Auto-reconnect: ' + e.message);
+                                });
+                            }
+                        }, 2500);
+                    }
+                } catch (e) {}
+            }
+
+            async function connectGatt(type) {
+                var pack = state[type];
+                var tag = type.toUpperCase();
+                pack.rxBuffer = [];
+                var server = await pack.device.gatt.connect();
+                pack.connected = true;
+                pack.deviceName = pack.device.name || (tag + '-BMS');
+                if (pack.device && pack.device.id) pack.deviceId = pack.device.id;
+                if (!state.activeSessionId) {
+                    state.activeSessionId = 'sess_' + Date.now();
+                    state.trip.startTime = Date.now();
+                    state.lastAutoLogMs = 0;
+                    addLog('LOG', 'INFO', 'Auto-logging session started: ' + state.activeSessionId);
+                }
+                persistSettings();
+                addLog(tag, 'INFO', 'Connected: ' + pack.deviceName);
+                toast('เชื่อมต่อ ' + pack.deviceName + ' สำเร็จ', 'ok');
+
+                var services = await server.getPrimaryServices();
+                var prefN = null, prefW = null, fbN = null, fbW = null;
+
+                for (var s = 0; s < services.length; s++) {
+                    var svc = services[s];
+                    addLog(tag, 'INFO', 'Service: ' + svc.uuid);
+                    var chars = await svc.getCharacteristics();
+                    for (var c = 0; c < chars.length; c++) {
+                        var ch = chars[c];
+                        var p = ch.properties || {};
+                        var flags = [];
+                        if (p.read) flags.push('R');
+                        if (p.write) flags.push('W');
+                        if (p.writeWithoutResponse) flags.push('WNR');
+                        if (p.notify) flags.push('N');
+                        if (p.indicate) flags.push('I');
+                        addLog(tag, 'INFO', '  Char: ' + ch.uuid + ' [' + flags.join(',') + ']');
+
+                        var isFFE1 = ch.uuid.toLowerCase().indexOf('ffe1') >= 0;
+                        if (p.notify || p.indicate) {
+                            if (isFFE1 && !prefN) prefN = ch;
+                            if (!fbN) fbN = ch;
+                        }
+                        if (p.write || p.writeWithoutResponse) {
+                            if (isFFE1 && !prefW) prefW = ch;
+                            if (!fbW) fbW = ch;
+                        }
+                    }
+                }
+
+                pack.notifyChar = prefN || fbN;
+                pack.writeChar = prefW || fbW;
+
+                if (pack.notifyChar) {
+                    addLog(tag, 'INFO', 'Using Notify: ' + pack.notifyChar.uuid);
+                    await pack.notifyChar.startNotifications();
+                    pack.notifyChar.addEventListener('characteristicvaluechanged', function (ev) {
+                        try {
+                            var data = new Uint8Array(ev.target.value.buffer);
+                            onRxData(type, data);
+                        } catch (e) { addLog(tag, 'ERR', 'RX handler: ' + e.message); }
+                    });
+                } else {
+                    addLog(tag, 'ERR', 'No Notify characteristic found');
+                }
+
+                if (pack.writeChar) {
+                    addLog(tag, 'INFO', 'Using Write: ' + pack.writeChar.uuid);
+                } else {
+                    addLog(tag, 'ERR', 'No Write characteristic found');
+                }
+
+                renderAll();
+                startPolling(type);
+            }
+
+            function onRxData(type, chunk) {
+                addLog(type.toUpperCase(), 'RX', toHex(chunk));
+                var pack = state[type];
+                for (var i = 0; i < chunk.length; i++) pack.rxBuffer.push(chunk[i]);
+                if (pack.rxBuffer.length > 900) pack.rxBuffer = pack.rxBuffer.slice(-450);
+                if (type === 'jk') parseJK(pack);
+                else parseANT(pack);
+            }
+
+            function parseJK(pack) {
+                try {
+                    var buf = pack.rxBuffer;
+                    for (var i = 0; i <= buf.length - 5; i++) {
+                        if (buf[i] === 0x55 && buf[i + 1] === 0xAA && buf[i + 2] === 0xEB && buf[i + 3] === 0x90) {
+                            var frame = buf.slice(i);
+                            if (frame[4] === 0x02) {
+                                if (frame.length < 180) return;
+                                var dv = new DataView(new Uint8Array(frame).buffer);
+                                for (var c = 0; c < 20; c++) {
+                                    var mv = dv.getUint16(6 + c * 2, true);
+                                    if (mv > 1500 && mv < 4600) pack.cells[c] = mv / 1000;
+                                }
+                                var voltMv = dv.getUint32(150, true);
+                                var currMa = dv.getInt32(158, true);
+                                var tMos = dv.getInt16(144, true) / 10;
+                                var tBat = dv.getInt16(162, true) / 10;
+                                var soc = frame[173];
+                                if (voltMv > 10000 && voltMv < 150000) pack.voltage = voltMv / 1000;
+                                if (Math.abs(currMa) < 500000) pack.current = currMa / 1000;
+                                if (tMos > -40 && tMos < 150) pack.tempMos = Math.round(tMos);
+                                if (tBat > -40 && tBat < 120) pack.tempBat = Math.round(tBat);
+                                if (soc >= 0 && soc <= 100) {
+                                    pack.soc = soc;
+                                    pack.remainingAh = (soc / 100) * pack.capacityAh;
+                                }
+                                if (frame.length >= 182) {
+                                    var remMah = dv.getUint32(174, true);
+                                    if (remMah > 0 && remMah < 500000) pack.remainingAh = remMah / 1000;
+                                }
+                                pack.hasData = true;
+                                pack.rxBuffer = frame.slice(Math.min(frame.length, 300));
+                                renderAll();
+                                return;
+                            } else if (frame.length >= 300) {
+                                pack.rxBuffer = frame.slice(300);
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) { addLog('JK', 'ERR', 'parseJK: ' + e.message); }
+            }
+
+            function parseANT(pack) {
+                try {
+                    var buf = pack.rxBuffer;
+                    // Classic 140-byte frame
+                    for (var i = 0; i <= buf.length - 4; i++) {
+                        if (buf[i] === 0xAA && buf[i + 1] === 0x55 && buf[i + 2] === 0xAA && buf[i + 3] === 0xFF) {
+                            var f = buf.slice(i);
+                            if (f.length < 140) return;
+                            var dv = new DataView(new Uint8Array(f).buffer);
+                            var tv = dv.getUint16(4, false) * 0.1;
+                            for (var c = 0; c < 20; c++) {
+                                var mv = dv.getUint16(6 + c * 2, false);
+                                if (mv > 1500 && mv < 4600) pack.cells[c] = mv / 1000;
+                            }
+                            var ca = dv.getInt32(70, false) * 0.1;
+                            var soc = f[74];
+                            var remAh = dv.getUint32(79, false) * 0.000001;
+                            var tMos = dv.getInt16(91, false);
+                            var tBat = dv.getInt16(93, false);
+                            if (tv > 10 && tv < 150) pack.voltage = tv;
+                            if (Math.abs(ca) < 500) pack.current = state.invertAntCurrent ? -ca : ca;
+                            if (soc >= 0 && soc <= 100) pack.soc = soc;
+                            pack.remainingAh = (remAh > 0 && remAh <= pack.capacityAh * 1.2) ? remAh : (pack.soc !== null ? (pack.soc / 100) * pack.capacityAh : null);
+                            if (tMos > -40 && tMos < 150) pack.tempMos = tMos;
+                            if (tBat > -40 && tBat < 120) pack.tempBat = tBat;
+                            pack.hasData = true;
+                            pack.rxBuffer = f.slice(140);
+                            renderAll();
+                            return;
+                        }
+                    }
+                    // New ANT frame (0x7E 0xA1)
+                    for (var j = 0; j <= buf.length - 2; j++) {
+                        if (buf[j] === 0x7E && buf[j + 1] === 0xA1) {
+                            var nf = buf.slice(j);
+                            if (nf.length < 80) return;
+                            var ndv = new DataView(new Uint8Array(nf).buffer);
+                            var nCells = nf[9] || 20;
+                            var cStart = 34;
+                            if (nf.length < cStart + nCells * 2 + 10) return;
+                            for (var k = 0; k < Math.min(20, nCells); k++) {
+                                var nmv = ndv.getUint16(cStart + k * 2, true);
+                                if (nmv > 1500 && nmv < 4600) pack.cells[k] = nmv / 1000;
+                            }
+                            var pOff = cStart + nCells * 2;
+                            var ntv = ndv.getUint16(pOff, true) * 0.01;
+                            var nca = ndv.getInt16(pOff + 2, true) * 0.1;
+                            var nsoc = ndv.getUint16(pOff + 4, true);
+                            if (ntv > 10 && ntv < 150) pack.voltage = ntv;
+                            if (Math.abs(nca) < 500) pack.current = state.invertAntCurrent ? -nca : nca;
+                            if (nsoc >= 0 && nsoc <= 100) {
+                                pack.soc = nsoc;
+                                pack.remainingAh = (nsoc / 100) * pack.capacityAh;
+                            }
+                            pack.hasData = true;
+                            pack.rxBuffer = nf.slice(pOff + 10);
+                            renderAll();
+                            return;
+                        }
+                    }
+                } catch (e) { addLog('ANT', 'ERR', 'parseANT: ' + e.message); }
+            }
+
+            // --- Safe DOM Render ---
+            function renderPackCells(id, pack) {
+                var box = $(id + 'Cells');
+                if (!box) return { max: null, min: null, maxI: -1, minI: -1 };
+                var valid = pack.cells.filter(function (v) { return v !== null; });
+                var max = valid.length ? Math.max.apply(null, valid) : null;
+                var min = valid.length ? Math.min.apply(null, valid) : null;
+                var maxI = max !== null ? pack.cells.indexOf(max) : -1;
+                var minI = min !== null ? pack.cells.indexOf(min) : -1;
+                var items = box.children;
+                for (var i = 0; i < 20 && i < items.length; i++) {
+                    var v = pack.cells[i];
+                    var el = items[i];
+                    var valEl = el.querySelector('strong');
+                    var barEl = el.querySelector('.cell-bar-fill');
+                    el.className = 'cell-item';
+                    if (v === null) {
+                        if (valEl) valEl.textContent = '--';
+                        if (barEl) barEl.style.width = '0%';
+                    } else {
+                        if (valEl) valEl.textContent = v.toFixed(3) + 'V';
+                        var pct = Math.max(4, Math.min(100, ((v - 3.2) / 1.0) * 100));
+                        if (barEl) barEl.style.width = pct + '%';
+                        if (i === maxI) el.className = 'cell-item max';
+                        else if (i === minI) {
+                            el.className = ((max - min) * 1000 >= state.cellDeltaMv) ? 'cell-item alert' : 'cell-item min';
+                        }
+                    }
+                }
+                return { max: max, min: min, maxI: maxI, minI: minI };
+            }
+
+            function renderPack(id, pack) {
+                var dotColor = id === 'ant' ? 'cyan' : 'purple';
+                var qDot = $(id + 'QDot');
+                if (qDot) qDot.className = 'dot' + (pack.connected ? ' ' + dotColor : '');
+                var qSt = $(id + 'QStatus');
+                if (qSt) {
+                    qSt.textContent = pack.connected ? (pack.hasData ? 'เชื่อมต่อแล้ว' : 'รอข้อมูล...') : 'รอเชื่อมต่อ BLE';
+                    qSt.className = 'badge' + (pack.connected ? ' ' + dotColor : '');
+                }
+                setText(id + 'ConnLabel', pack.connected ? ('เชื่อมต่อแล้ว (' + pack.deviceName + ')') : 'รอเชื่อมต่อ BLE');
+                $(id + 'ConnectBtn').classList.toggle('hidden', pack.connected);
+                $(id + 'DisconnectBtn').classList.toggle('hidden', !pack.connected);
+                var qc = $(id + 'QConnectBtn');
+                var qd = $(id + 'QDisconnectBtn');
+                if (qc) {
+                    qc.classList.toggle('hidden', pack.connected);
+                    qc.textContent = pack.deviceName ? ('เชื่อมต่อ ' + id.toUpperCase() + ' (' + pack.deviceName + ')') : ('เชื่อมต่อ ' + id.toUpperCase());
+                }
+                if (qd) qd.classList.toggle('hidden', !pack.connected);
+                var tb = $(id === 'ant' ? 'topAntBtn' : 'topJkBtn');
+                if (tb) {
+                    tb.textContent = pack.connected ? ('ตัด ' + id.toUpperCase() + ' ✓') : ('เชื่อม ' + id.toUpperCase() + ' BMS');
+                    tb.classList.toggle('btn-danger', pack.connected);
+                    tb.classList.toggle(id === 'ant' ? 'btn-cyan' : 'btn-purple', !pack.connected);
+                }
+
+                var cs = renderPackCells(id, pack);
+                var deltaMv = (cs.max !== null && cs.min !== null) ? Math.round((cs.max - cs.min) * 1000) : null;
+
+                setText(id + 'QSoc', pack.soc !== null ? Math.round(pack.soc) + '%' : '--');
+                setText(id + 'QVolt', pack.voltage !== null ? pack.voltage.toFixed(2) + 'V' : '--');
+                setText(id + 'QCurr', pack.current !== null ? (pack.current > 0 ? '+' : '') + pack.current.toFixed(1) + 'A' : '--');
+                setText(id + 'QDelta', deltaMv !== null ? deltaMv + 'mV' : '--');
+
+                setText(id + 'Volt', pack.voltage !== null ? pack.voltage.toFixed(2) + ' V' : '--');
+                setText(id + 'Curr', pack.current !== null ? (pack.current > 0 ? '+' : '') + pack.current.toFixed(1) + ' A' : '--');
+                setText(id + 'Power', (pack.voltage !== null && pack.current !== null) ? Math.round(Math.abs(pack.voltage * pack.current)) + ' W' : '--');
+                setText(id + 'SocAh', (pack.soc !== null && pack.remainingAh !== null) ? Math.round(pack.soc) + '% / ' + pack.remainingAh.toFixed(1) : '--');
+                setText(id + 'Temp', (pack.tempMos !== null && pack.tempBat !== null) ? pack.tempMos + '° / ' + pack.tempBat + '°' : '--');
+                var qtStr = (pack.tempMos !== null || pack.tempBat !== null)
+                    ? ((pack.tempMos !== null ? pack.tempMos + '°C' : '--') + ' / ' + (pack.tempBat !== null ? pack.tempBat + '°C' : '--'))
+                    : '--';
+                var qtEl = $(id + 'QTemp');
+                if (qtEl) {
+                    qtEl.textContent = qtStr;
+                    var isHot = (pack.tempMos !== null && pack.tempMos >= state.overTempC) || (pack.tempBat !== null && pack.tempBat >= state.overTempC);
+                    qtEl.className = 'mono ' + (isHot ? 'text-red' : '');
+                }
+                setText(id + 'MaxCell', cs.max !== null ? cs.max.toFixed(3) + 'V (C' + (cs.maxI + 1) + ')' : '--');
+                setText(id + 'MinCell', cs.min !== null ? cs.min.toFixed(3) + 'V (C' + (cs.minI + 1) + ')' : '--');
+                setText(id + 'Delta', deltaMv !== null ? deltaMv + ' mV' : '--');
+
+                var eta = calcETA(pack.remainingAh, pack.capacityAh, pack.current, pack.soc);
+                setText(id === 'ant' ? 'etaAntMini' : 'etaJkMini', eta.mini);
+            }
+
+            function renderAll() {
+                try {
+                    var totalCap = state.ant.capacityAh + state.jk.capacityAh;
+                    setText('ovTitle', 'ภาพรวมระบบขนาน 72V ' + Math.round(totalCap) + 'Ah');
+                    setText('ovSub', 'รวมแบตเตอรี่ 2 ลูก (' + state.ant.capacityAh + 'Ah + ' + state.jk.capacityAh + 'Ah)');
+                    setText('ovTotalCap', totalCap.toFixed(1));
+                    setText('antQSpec', '72V ' + state.ant.capacityAh + 'Ah • 20S NMC');
+                    setText('jkQSpec', '72V ' + state.jk.capacityAh + 'Ah • 20S NMC');
+                    setText('antSpec', state.ant.capacityAh + 'Ah • 20S NMC');
+                    setText('jkSpec', state.jk.capacityAh + 'Ah • 20S NMC');
+
+                    renderPack('ant', state.ant);
+                    renderPack('jk', state.jk);
+
+                    var active = [state.ant, state.jk].filter(function (p) { return p.hasData && p.voltage !== null; });
+                    var anyConn = state.ant.connected || state.jk.connected;
+
+                    if (active.length === 0) {
+                        setText('ovSoc', '--');
+                        $('ovSocBar').style.width = '0%';
+                        setText('ovRemAh', '--');
+                        setText('ovAvgV', '--');
+                        setText('ovCurr', '--');
+                        setText('ovPower', '--');
+                        setText('ovPackDelta', '--');
+                        setText('ovFlowBadge', anyConn ? 'รอรับข้อมูล...' : 'รอเชื่อมต่อ BLE');
+                        $('ovFlowBadge').className = 'badge';
+                        setText('etaMain', 'ไม่ได้ชาร์จ');
+                        setText('etaClock', '--');
+                        setText('etaBadge', anyConn ? 'รอข้อมูล' : 'ไม่ได้ชาร์จ');
+                        $('etaBadge').className = 'badge';
+                        $('packDeltaAlert').classList.remove('show');
+                        $('tempAlert').classList.remove('show');
+                        if ($('chargingView')) $('chargingView').classList.remove('show');
+                        if ($('normalOverviewContent')) $('normalOverviewContent').classList.remove('hidden-view');
+                        if ($('chgPeekBanner')) $('chgPeekBanner').classList.add('hidden-view');
+                        renderTripAndPeaks();
+                        $('hdrDot').className = 'dot' + (anyConn ? ' cyan' : '');
+                        setText('hdrStatus', anyConn ? 'เชื่อมต่อแล้ว • รอข้อมูลจาก BMS' : 'รอเชื่อมต่อ BLE • 20S NMC');
+                        return;
+                    }
+
+                    var avgV = active.reduce(function (s, p) { return s + p.voltage; }, 0) / active.length;
+                    var totA = active.reduce(function (s, p) { return s + (p.current || 0); }, 0);
+                    var totRem = active.reduce(function (s, p) { return s + (p.remainingAh || 0); }, 0);
+                    var actCap = active.reduce(function (s, p) { return s + p.capacityAh; }, 0);
+                    var totSoc = actCap > 0 ? (totRem / actCap) * 100 : 0;
+
+                    setText('ovSoc', Math.round(totSoc));
+                    $('ovSocBar').style.width = Math.min(100, Math.max(0, totSoc)) + '%';
+                    setText('ovRemAh', totRem.toFixed(1));
+                    setText('ovAvgV', avgV.toFixed(2));
+                    setText('ovCurr', (totA > 0 ? '+' : '') + totA.toFixed(1) + ' A');
+                    setText('ovPower', Math.round(Math.abs(avgV * totA)) + ' W');
+                    updateTripAndPeaks(totA, avgV);
+                    renderTripAndPeaks(totRem, avgV);
+
+                    // Over-temperature alert check
+                    var hotMsgs = [];
+                    if (state.ant.tempMos !== null && state.ant.tempMos >= state.overTempC) hotMsgs.push('ANT MOS ' + state.ant.tempMos + '°C');
+                    if (state.ant.tempBat !== null && state.ant.tempBat >= state.overTempC) hotMsgs.push('ANT Bat ' + state.ant.tempBat + '°C');
+                    if (state.jk.tempMos !== null && state.jk.tempMos >= state.overTempC) hotMsgs.push('JK MOS ' + state.jk.tempMos + '°C');
+                    if (state.jk.tempBat !== null && state.jk.tempBat >= state.overTempC) hotMsgs.push('JK Bat ' + state.jk.tempBat + '°C');
+                    if (hotMsgs.length > 0) {
+                        $('tempAlert').classList.add('show');
+                        setText('tempAlertText', hotMsgs.join(' • ') + ' (เกิน ' + state.overTempC + '°C)');
+                    } else {
+                        $('tempAlert').classList.remove('show');
+                    }
+
+                    if (totA > 0.5) {
+                        setText('ovFlowBadge', 'กำลังชาร์จ');
+                        $('ovFlowBadge').className = 'badge green';
+                    } else if (totA < -0.2) {
+                        setText('ovFlowBadge', 'จ่ายไฟ');
+                        $('ovFlowBadge').className = 'badge amber';
+                    } else {
+                        setText('ovFlowBadge', 'สแตนด์บาย');
+                        $('ovFlowBadge').className = 'badge';
+                    }
+
+                    var pDelta = 0;
+                    if (state.ant.hasData && state.jk.hasData && state.ant.voltage !== null && state.jk.voltage !== null) {
+                        pDelta = Math.abs(state.ant.voltage - state.jk.voltage);
+                        setText('ovPackDelta', pDelta.toFixed(2) + ' V');
+                        if (pDelta >= state.packDeltaV) {
+                            $('packDeltaAlert').classList.add('show');
+                            setText('packDeltaAlertText', 'ส่วนต่างแรงดัน ' + pDelta.toFixed(2) + 'V เกินค่าที่ตั้งไว้ (' + state.packDeltaV.toFixed(2) + 'V)');
+                        } else {
+                            $('packDeltaAlert').classList.remove('show');
+                        }
+                    } else {
+                        setText('ovPackDelta', '--');
+                        $('packDeltaAlert').classList.remove('show');
+                    }
+
+                    var antA = (state.ant.hasData && state.ant.current !== null) ? state.ant.current : 0;
+                    var jkA = (state.jk.hasData && state.jk.current !== null) ? state.jk.current : 0;
+                    var antChg = state.ant.hasData && antA > 0.5;
+                    var jkChg = state.jk.hasData && jkA > 0.5;
+                    var isCharging = (totA > 0.5) || antChg || jkChg;
+
+                    var eta;
+                    var effChgA = totA > 0.5 ? totA : ((antChg ? antA : 0) + (jkChg ? jkA : 0));
+                    var chgModeTxt = 'กำลังชาร์จไฟเข้า';
+
+                    if (totA > 0.5) {
+                        eta = calcETA(totRem, actCap, totA, totSoc);
+                        chgModeTxt = (antChg && jkChg) ? 'กำลังชาร์จรวม 2 ลูก' : 'กำลังชาร์จไฟเข้า';
+                    } else if (antChg && !jkChg) {
+                        eta = calcETA(state.ant.remainingAh, state.ant.capacityAh, antA, state.ant.soc);
+                        eta.clock = 'เฉพาะ ANT • ' + eta.clock;
+                        chgModeTxt = 'ANT กำลังรับไฟเข้า';
+                    } else if (jkChg && !antChg) {
+                        eta = calcETA(state.jk.remainingAh, state.jk.capacityAh, jkA, state.jk.soc);
+                        eta.clock = 'เฉพาะ JK • ' + eta.clock;
+                        chgModeTxt = 'JK กำลังรับไฟเข้า';
+                    } else if (antChg && jkChg) {
+                        eta = calcETA(totRem, actCap, effChgA, totSoc);
+                        chgModeTxt = 'กำลังชาร์จรวม 2 ลูก';
+                    } else {
+                        eta = calcETA(totRem, actCap, totA, totSoc);
+                    }
+
+                    setText('etaMain', eta.main);
+                    setText('etaClock', eta.clock);
+                    setText('etaBadge', isCharging ? (totA > 0.5 ? 'กำลังชาร์จ' : 'รับไฟบางลูก') : (eta.status === 'full' ? 'เต็มแล้ว' : 'ไม่ได้ชาร์จ'));
+                    $('etaBadge').className = 'badge' + (isCharging ? ' green' : (eta.status === 'full' ? ' cyan' : ''));
+
+                    // v6: Auto-log current session continuously once connected
+                    autoRecordSession(totRem, totSoc, actCap, avgV);
+
+                    // v7: Dedicated Charging View on Overview tab (also shows when a single pack is charging)
+                    var chgView = $('chargingView');
+                    var normView = $('normalOverviewContent');
+                    var peekBanner = $('chgPeekBanner');
+                    if (isCharging) {
+                        var showChg = !state.chgPeekNormal;
+                        if (chgView) chgView.classList.toggle('show', showChg);
+                        if (normView) normView.classList.toggle('hidden-view', showChg);
+                        if (peekBanner) peekBanner.classList.toggle('hidden-view', !state.chgPeekNormal);
+
+                        setText('chgModePill', chgModeTxt);
+                        setText('chgSocPct', Math.round(totSoc));
+                        setText('chgAhText', totRem.toFixed(1) + ' / ' + actCap.toFixed(1) + ' Ah');
+                        setText('chgVoltPill', avgV.toFixed(2) + ' V');
+                        var pctClamped = Math.min(100, Math.max(0, totSoc));
+                        if ($('chgBarFill')) $('chgBarFill').style.width = pctClamped + '%';
+                        setText('chgBarLabel', Math.round(totSoc) + '% • +' + effChgA.toFixed(1) + ' A');
+                        setText('chgCurrA', '+' + effChgA.toFixed(1) + ' A');
+                        var kw = (avgV * effChgA) / 1000;
+                        setText('chgPowerKw', kw.toFixed(2) + ' kW');
+                        setText('chgEtaMain', eta.main);
+                        setText('chgEtaClock', eta.clock);
+
+                        setText('chgAntCurr', state.ant.hasData && state.ant.current !== null ? ((antA > 0 ? '+' : '') + antA.toFixed(1) + ' A') : '--');
+                        if ($('chgAntCurr')) $('chgAntCurr').className = 'val-sm mono ' + (antA > 0.5 ? 'text-green' : (antA < -0.2 ? 'text-amber' : ''));
+                        setText('chgJkCurr', state.jk.hasData && state.jk.current !== null ? ((jkA > 0 ? '+' : '') + jkA.toFixed(1) + ' A') : '--');
+                        if ($('chgJkCurr')) $('chgJkCurr').className = 'val-sm mono ' + (jkA > 0.5 ? 'text-green' : (jkA < -0.2 ? 'text-amber' : ''));
+
+                        var aTempTxt = (state.ant.tempMos !== null || state.ant.tempBat !== null)
+                            ? ((state.ant.tempMos !== null ? state.ant.tempMos + '°' : '--') + ' / ' + (state.ant.tempBat !== null ? state.ant.tempBat + '°C' : '--'))
+                            : '--';
+                        var jTempTxt = (state.jk.tempMos !== null || state.jk.tempBat !== null)
+                            ? ((state.jk.tempMos !== null ? state.jk.tempMos + '°' : '--') + ' / ' + (state.jk.tempBat !== null ? state.jk.tempBat + '°C' : '--'))
+                            : '--';
+                        var aHot = (state.ant.tempMos !== null && state.ant.tempMos >= state.overTempC) || (state.ant.tempBat !== null && state.ant.tempBat >= state.overTempC);
+                        var jHot = (state.jk.tempMos !== null && state.jk.tempMos >= state.overTempC) || (state.jk.tempBat !== null && state.jk.tempBat >= state.overTempC);
+                        setText('chgAntTemp', 'อุณหภูมิ: ' + aTempTxt);
+                        if ($('chgAntTemp')) $('chgAntTemp').className = 'label-xs mono ' + (aHot ? 'text-red' : '');
+                        setText('chgJkTemp', 'อุณหภูมิ: ' + jTempTxt);
+                        if ($('chgJkTemp')) $('chgJkTemp').className = 'label-xs mono ' + (jHot ? 'text-red' : '');
+                    } else {
+                        state.chgPeekNormal = false;
+                        if (chgView) chgView.classList.remove('show');
+                        if (normView) normView.classList.remove('hidden-view');
+                        if (peekBanner) peekBanner.classList.add('hidden-view');
+                    }
+
+                    if (totSoc <= state.lowSocPct) {
+                        $('hdrDot').className = 'dot err';
+                        setText('hdrStatus', 'แบตเตอรี่ต่ำ! • ควรชาร์จ');
+                    } else if (pDelta >= state.packDeltaV) {
+                        $('hdrDot').className = 'dot warn';
+                        setText('hdrStatus', 'มีข้อควรระวัง • เช็ก Pack Delta');
+                    } else {
+                        $('hdrDot').className = 'dot live';
+                        setText('hdrStatus', 'เชื่อมต่อ BLE แล้ว • ข้อมูลปกติ');
+                    }
+                } catch (e) {
+                    addLog('UI', 'ERR', 'renderAll: ' + e.message);
+                }
+            }
+
+            // --- Live Range Labels ---
+            function bindRange(id, lblId, fmt) {
+                var el = $(id);
+                if (!el) return;
+                el.addEventListener('input', function () {
+                    setText(lblId, fmt(el.value));
+                });
+            }
+
+
+
+
+            // --- v6: Charging View Toggle ---
+            window.toggleChargingPeek = function (peekNormal) {
+                state.chgPeekNormal = !!peekNormal;
+                renderAll();
+            };
+
+            function autoRecordSession(totRem, totSoc, actCap, avgV) {
+                var now = Date.now();
+                if (!state.activeSessionId) {
+                    state.activeSessionId = 'sess_' + now;
+                }
+                if (state.lastAutoLogMs && (now - state.lastAutoLogMs) < 4000) return;
+                state.lastAutoLogMs = now;
+
+                var d = new Date(state.trip.startTime || now);
+                var label = d.getDate() + '/' + (d.getMonth() + 1) + ' ' +
+                    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' น.';
+                var nomV = (typeof avgV === 'number' && avgV > 40) ? avgV : 72;
+                var estRange = (typeof totRem === 'number' && totRem > 0)
+                    ? Math.round((totRem * nomV) / Math.max(10, state.whPerKm))
+                    : null;
+                var pctUsed = (actCap > 0) ? Math.min(100, (state.trip.ahUsed / actCap) * 100) : 0;
+
+                var entry = {
+                    id: state.activeSessionId,
+                    date: label,
+                    km: state.trip.distanceKm || 0,
+                    ah: state.trip.ahUsed || 0,
+                    pctUsed: pctUsed,
+                    remAh: (typeof totRem === 'number') ? totRem : null,
+                    remSoc: (typeof totSoc === 'number') ? totSoc : null,
+                    estRangeKm: estRange,
+                    peakA: state.trip.peakCurrA || 0,
+                    minV: state.trip.minPackV
+                };
+
+                var idx = -1;
+                for (var i = 0; i < state.history.length; i++) {
+                    if (state.history[i].id === state.activeSessionId) { idx = i; break; }
+                }
+                if (idx >= 0) {
+                    state.history[idx] = entry;
+                } else {
+                    state.history.unshift(entry);
+                    if (state.history.length > 50) state.history.pop();
+                }
+                persistSettings();
+                renderHistory();
+            }
+
+            // --- v5: Top Quick Toggle ---
+            window.connectOrDisconnectBLE = function (type) {
+                if (state[type].connected) window.disconnectBLE(type);
+                else window.connectBLE(type);
+            };
+
+            // --- v5: GPS Speed & Trip Distance (Haversine) ---
+            function haversineKm(lat1, lon1, lat2, lon2) {
+                var R = 6371;
+                var dLat = (lat2 - lat1) * Math.PI / 180;
+                var dLon = (lon2 - lon1) * Math.PI / 180;
+                var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+            }
+
+            window.toggleAutoGPS = function () {
+                state.autoGPS = !state.autoGPS;
+                if ($('autoGPSSwitch')) $('autoGPSSwitch').classList.toggle('on', state.autoGPS);
+                persistSettings();
+                toast(state.autoGPS ? 'เปิด GPS อัตโนมัติตอนเข้าแอปแล้ว' : 'ปิด GPS อัตโนมัติแล้ว', '');
+                if (state.autoGPS && !state.gpsOn) startGPS(false);
+            };
+
+            function startGPS(silent) {
+                if (!('geolocation' in navigator)) {
+                    if (!silent) toast('เบราว์เซอร์นี้ไม่รองรับ GPS', 'err');
+                    return;
+                }
+                if (state.gpsOn) return;
+                state.gpsOn = true;
+                setText('gpsStatus', 'กำลังรอสัญญาณ GPS...');
+                setText('gpsBtn', 'ปิด GPS');
+                if ($('gpsBtn')) $('gpsBtn').classList.add('btn-cyan');
+                state.gpsWatchId = navigator.geolocation.watchPosition(function (pos) {
+                    var c = pos.coords;
+                    var spd = (typeof c.speed === 'number' && !isNaN(c.speed) && c.speed >= 0) ? (c.speed * 3.6) : 0;
+                    state.gpsSpeedKmh = spd < 1.2 ? 0 : spd;
+                    if (c.accuracy && c.accuracy <= 100) {
+                        if (state.gpsLastLat !== null && state.gpsLastLon !== null) {
+                            var d = haversineKm(state.gpsLastLat, state.gpsLastLon, c.latitude, c.longitude);
+                            // Ignore GPS jitter (<5m) and impossible jumps (>0.5km/s)
+                            if (d >= 0.005 && d <= 0.5) {
+                                state.trip.distanceKm += d;
+                                persistSettings();
+                            }
+                        }
+                        state.gpsLastLat = c.latitude;
+                        state.gpsLastLon = c.longitude;
+                        setText('gpsStatus', 'GPS พร้อมใช้งาน (±' + Math.round(c.accuracy) + 'm)');
+                    } else {
+                        setText('gpsStatus', 'สัญญาณอ่อน (±' + Math.round(c.accuracy || 0) + 'm)');
+                    }
+                    setText('gpsSpeed', Math.round(state.gpsSpeedKmh));
+                    renderTripAndPeaks();
+                }, function (err) {
+                    addLog('GPS', 'ERR', err.message);
+                    setText('gpsStatus', 'GPS ผิดพลาด: ' + err.message);
+                    if (!silent) toast('เปิด GPS ไม่สำเร็จ: ' + err.message, 'err');
+                    if (err && err.code === 1) { // Permission denied
+                        state.gpsOn = false;
+                        if (state.gpsWatchId !== null) navigator.geolocation.clearWatch(state.gpsWatchId);
+                        state.gpsWatchId = null;
+                        setText('gpsBtn', 'เปิด GPS');
+                        if ($('gpsBtn')) $('gpsBtn').classList.remove('btn-cyan');
+                    }
+                }, {
+                    enableHighAccuracy: true,
+                    maximumAge: 1000,
+                    timeout: 10000
+                });
+            }
+
+            window.toggleGPS = function () {
+                if (state.gpsOn) {
+                    if (state.gpsWatchId !== null) navigator.geolocation.clearWatch(state.gpsWatchId);
+                    state.gpsWatchId = null;
+                    state.gpsOn = false;
+                    state.gpsSpeedKmh = 0;
+                    state.gpsLastLat = null;
+                    state.gpsLastLon = null;
+                    setText('gpsStatus', 'GPS ปิดอยู่ • แตะเปิดเพื่อวัดความเร็ว');
+                    setText('gpsBtn', 'เปิด GPS');
+                    if ($('gpsBtn')) $('gpsBtn').classList.remove('btn-cyan');
+                    setText('gpsSpeed', '0');
+                    toast('ปิด GPS แล้ว', '');
+                    return;
+                }
+                startGPS(false);
+            };
+
+            function updateTripAndPeaks(totA, avgV) {
+                var now = Date.now();
+                // Integrate discharged Ah (negative current = discharge)
+                if (state.trip.lastSampleMs !== null && state.trip.lastSampleCurrA !== null) {
+                    var dtHours = (now - state.trip.lastSampleMs) / 3600000;
+                    if (dtHours > 0 && dtHours < 0.05 && totA < -0.2) {
+                        state.trip.ahUsed += Math.abs(totA) * dtHours;
+                    }
+                }
+                state.trip.lastSampleMs = now;
+                state.trip.lastSampleCurrA = totA;
+
+                var absA = Math.abs(totA);
+                var pwr = Math.abs(avgV * totA);
+                if (totA < 0 && absA > state.trip.peakCurrA) state.trip.peakCurrA = absA;
+                if (totA < 0 && pwr > state.trip.peakPowerW) state.trip.peakPowerW = pwr;
+                if (avgV > 20 && (state.trip.minPackV === null || avgV < state.trip.minPackV)) {
+                    state.trip.minPackV = avgV;
+                }
+
+                if (state.ant.hasData && state.ant.voltage !== null) {
+                    if (state.ant.current !== null && state.ant.current < 0 && Math.abs(state.ant.current) > state.trip.antPeakA) {
+                        state.trip.antPeakA = Math.abs(state.ant.current);
+                    }
+                    if (state.ant.voltage > 20 && (state.trip.antMinV === null || state.ant.voltage < state.trip.antMinV)) {
+                        state.trip.antMinV = state.ant.voltage;
+                    }
+                }
+                if (state.jk.hasData && state.jk.voltage !== null) {
+                    if (state.jk.current !== null && state.jk.current < 0 && Math.abs(state.jk.current) > state.trip.jkPeakA) {
+                        state.trip.jkPeakA = Math.abs(state.jk.current);
+                    }
+                    if (state.jk.voltage > 20 && (state.trip.jkMinV === null || state.jk.voltage < state.trip.jkMinV)) {
+                        state.trip.jkMinV = state.jk.voltage;
+                    }
+                }
+            }
+
+            function renderTripAndPeaks(totRem, avgV) {
+                var km = state.trip.distanceKm || 0;
+                var ah = state.trip.ahUsed || 0;
+                setText('tripKm', km.toFixed(2) + ' km');
+                setText('tripAhUsed', ah.toFixed(2) + ' Ah');
+
+                var nomV = (typeof avgV === 'number' && avgV > 40) ? avgV : 72;
+                if (km >= 0.2 && ah > 0.05) {
+                    var whKm = (ah * nomV) / km;
+                    setText('tripWhKm', Math.round(whKm) + ' Wh/km');
+                } else {
+                    setText('tripWhKm', '--');
+                }
+
+                if (typeof totRem === 'number' && totRem > 0) {
+                    var whRem = totRem * nomV;
+                    var rangeKm = whRem / Math.max(10, state.whPerKm);
+                    setText('estRangeKm', Math.round(rangeKm));
+                } else {
+                    setText('estRangeKm', '--');
+                }
+
+                setText('peakCurrA', state.trip.peakCurrA > 0 ? state.trip.peakCurrA.toFixed(1) + ' A' : '--');
+                setText('peakPowerW', state.trip.peakPowerW > 0 ? Math.round(state.trip.peakPowerW) + ' W' : '--');
+                setText('minPackV', state.trip.minPackV !== null ? state.trip.minPackV.toFixed(2) + ' V' : '--');
+
+                setText('antPeakMini', (state.trip.antPeakA > 0 ? state.trip.antPeakA.toFixed(1) : '--') + 'A / ' + (state.trip.antMinV !== null ? state.trip.antMinV.toFixed(2) : '--') + 'V');
+                setText('jkPeakMini', (state.trip.jkPeakA > 0 ? state.trip.jkPeakA.toFixed(1) : '--') + 'A / ' + (state.trip.jkMinV !== null ? state.trip.jkMinV.toFixed(2) : '--') + 'V');
+            }
+
+            function renderHistory() {
+                var box = $('historyList');
+                var badge = $('autoLogBadge');
+                if (badge) {
+                    var logging = !!(state.activeSessionId && (state.ant.connected || state.jk.connected));
+                    badge.textContent = logging ? '● กำลังบันทึก' : 'รอเชื่อมต่อ';
+                    badge.className = 'autolog-pill' + (logging ? '' : ' off');
+                }
+                if (!box) return;
+                if (!state.history.length) {
+                    setText('histSub', 'บันทึกอัตโนมัติตั้งแต่เชื่อมต่อ BLE');
+                    box.innerHTML = '<div class="sub-text" style="text-align:center;padding:12px 0;">ยังไม่มีข้อมูล • ระบบจะบันทึกอัตโนมัติเมื่อเชื่อมต่อ BMS</div>';
+                    return;
+                }
+                setText('histSub', 'บันทึกไว้ ' + state.history.length + ' รอบล่าสุด (อัตโนมัติ)');
+                box.innerHTML = state.history.map(function (h) {
+                    var isLive = state.activeSessionId && h.id === state.activeSessionId;
+                    var usedStr = (h.ah || 0).toFixed(2) + ' Ah' + (typeof h.pctUsed === 'number' && h.pctUsed > 0 ? ' (' + h.pctUsed.toFixed(1) + '%)' : '');
+                    var remStr = (h.remSoc !== null && h.remSoc !== undefined ? Math.round(h.remSoc) + '%' : '--') +
+                                 (h.remAh !== null && h.remAh !== undefined ? ' / ' + h.remAh.toFixed(1) + 'Ah' : '');
+                    var rangeStr = (h.estRangeKm !== null && h.estRangeKm !== undefined) ? ('~' + h.estRangeKm + ' km') : '--';
+                    return '<div class="history-item" style="' + (isLive ? 'border-color:rgba(52,211,153,0.45);' : '') + '">' +
+                        '<div class="history-head"><span>' + h.date + (isLive ? ' • <strong class="text-green">กำลังบันทึก</strong>' : '') + '</span><span>Peak ' + (h.peakA > 0 ? h.peakA.toFixed(1) + 'A' : '--') + ' • Min ' + (h.minV !== null && h.minV !== undefined ? h.minV.toFixed(2) + 'V' : '--') + '</span></div>' +
+                        '<div class="grid-2" style="gap:6px;margin-top:4px;">' +
+                        '<div><span class="label-xs">ใช้ไป: </span><strong class="mono text-amber">' + usedStr + '</strong></div>' +
+                        '<div><span class="label-xs">ระยะทาง: </span><strong class="mono text-cyan">' + (h.km || 0).toFixed(2) + ' km</strong></div>' +
+                        '<div><span class="label-xs">เหลือแบต: </span><strong class="mono text-green">' + remStr + '</strong></div>' +
+                        '<div><span class="label-xs">วิ่งได้อีก: </span><strong class="mono">' + rangeStr + '</strong></div>' +
+                        '</div></div>';
+                }).join('');
+            }
+
+            window.saveAndResetTrip = function () {
+                if (state.trip.distanceKm < 0.01 && state.trip.ahUsed < 0.01 && state.trip.peakCurrA <= 0) {
+                    toast('ยังไม่มีข้อมูลทริปให้บันทึก', 'warn');
+                    return;
+                }
+                var d = new Date();
+                var label = d.getDate() + '/' + (d.getMonth() + 1) + ' ' +
+                    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' น.';
+                state.history.unshift({
+                    date: label,
+                    km: state.trip.distanceKm,
+                    ah: state.trip.ahUsed,
+                    peakA: state.trip.peakCurrA,
+                    minV: state.trip.minPackV
+                });
+                if (state.history.length > 50) state.history.pop();
+                window.resetTripOnly(true);
+                renderHistory();
+                toast('บันทึกสถิติรอบนี้เรียบร้อยแล้ว', 'ok');
+            };
+
+            window.resetTripOnly = function (silent) {
+                state.trip = {
+                    distanceKm: 0,
+                    ahUsed: 0,
+                    lastSampleMs: null,
+                    lastSampleCurrA: null,
+                    peakCurrA: 0,
+                    peakPowerW: 0,
+                    minPackV: null,
+                    antPeakA: 0,
+                    antMinV: null,
+                    jkPeakA: 0,
+                    jkMinV: null,
+                    startTime: Date.now()
+                };
+                state.activeSessionId = (state.ant.connected || state.jk.connected) ? ('sess_' + Date.now()) : null;
+                state.lastAutoLogMs = 0;
+                persistSettings();
+                renderTripAndPeaks();
+                renderHistory();
+                if (!silent) toast('รีเซ็ตทริปแล้ว', '');
+            };
+
+            window.resetPeaks = function () {
+                state.trip.peakCurrA = 0;
+                state.trip.peakPowerW = 0;
+                state.trip.minPackV = null;
+                state.trip.antPeakA = 0;
+                state.trip.antMinV = null;
+                state.trip.jkPeakA = 0;
+                state.trip.jkMinV = null;
+                persistSettings();
+                renderTripAndPeaks();
+                toast('ล้างค่าพีคแล้ว', '');
+            };
+
+            window.clearHistory = function () {
+                state.history = [];
+                persistSettings();
+                renderHistory();
+                toast('ล้างประวัติการวิ่งทั้งหมดแล้ว', '');
+            };
+
+            var autoRestoreTimer = null;
+            var autoRestoreAttempts = 0;
+
+            async function connectSingleRestored(type, device) {
+                var pack = state[type];
+                if (pack.connected || pack.manualDisconnect) return false;
+                try {
+                    pack.device = device;
+                    if (!device._enzoBound) {
+                        device._enzoBound = true;
+                        device.addEventListener('gattserverdisconnected', function () {
+                            onDisconnected(type);
+                        });
+                    }
+                    // If watchAdvertisements is available, start watching so GATT connects right when device wakes
+                    if (typeof device.watchAdvertisements === 'function' && !device._enzoWatching) {
+                        device._enzoWatching = true;
+                        device.addEventListener('advertisementreceived', function () {
+                            if (!pack.connected && !pack.manualDisconnect) {
+                                connectGatt(type).catch(function () {});
+                            }
+                        });
+                        device.watchAdvertisements().catch(function () {});
+                    }
+                    await connectGatt(type);
+                    return true;
+                } catch (e) {
+                    addLog(type.toUpperCase(), 'INFO', 'Auto-connect waiting: ' + e.message);
+                    return false;
+                }
+            }
+
+            async function tryAutoRestoreBLE() {
+                try {
+                    if (!navigator.bluetooth || typeof navigator.bluetooth.getDevices !== 'function') {
+                        addLog('SYS', 'INFO', 'Auto-connect needs Chrome flag: enable-web-bluetooth-new-permissions-backend');
+                        return;
+                    }
+                    var granted = await navigator.bluetooth.getDevices();
+                    if (!granted || !granted.length) {
+                        addLog('SYS', 'INFO', 'No remembered BLE devices yet. Pair ANT & JK once on this URL.');
+                        return;
+                    }
+                    addLog('SYS', 'INFO', 'Found ' + granted.length + ' remembered BLE device(s)');
+
+                    var targets = [];
+                    ['ant', 'jk'].forEach(function (type) {
+                        var pack = state[type];
+                        if (pack.connected || pack.manualDisconnect) return;
+                        var match = null;
+                        if (pack.deviceId) {
+                            match = granted.find(function (d) { return d.id && d.id === pack.deviceId; });
+                        }
+                        if (!match && pack.deviceName) {
+                            match = granted.find(function (d) { return d.name && d.name === pack.deviceName; });
+                        }
+                        if (match) targets.push({ type: type, device: match });
+                    });
+
+                    if (!targets.length) return;
+
+                    // Connect sequentially (ANT then JK) for better Android BLE stability
+                    for (var i = 0; i < targets.length; i++) {
+                        await connectSingleRestored(targets[i].type, targets[i].device);
+                        if (i < targets.length - 1) {
+                            await new Promise(function (res) { setTimeout(res, 700); });
+                        }
+                    }
+
+                    // Retry loop for up to ~40s if either pack was still asleep/out of range
+                    if (!autoRestoreTimer && autoRestoreAttempts < 10) {
+                        autoRestoreTimer = setInterval(function () {
+                            autoRestoreAttempts++;
+                            var needMore = ['ant', 'jk'].some(function (t) {
+                                var p = state[t];
+                                return !p.connected && !p.manualDisconnect && (p.deviceId || p.deviceName);
+                            });
+                            if (!needMore || autoRestoreAttempts >= 10) {
+                                clearInterval(autoRestoreTimer);
+                                autoRestoreTimer = null;
+                                return;
+                            }
+                            tryAutoRestoreBLE();
+                        }, 4000);
+                    }
+                } catch (e) {
+                    addLog('SYS', 'INFO', 'getDevices error: ' + e.message);
+                }
+            }
+
+            // --- Safe Init ---
+            try {
+                loadSettings();
+                syncSettingsUI();
+                syncWakeUI();
+                bindRange('inTaper', 'lblTaper', function (v) { var f = parseFloat(v); return f.toFixed(2) + ' (+' + Math.round((f - 1) * 100) + '%)'; });
+                bindRange('inCellDelta', 'lblCellDelta', function (v) { return v + ' mV'; });
+                bindRange('inPackDelta', 'lblPackDelta', function (v) { return parseFloat(v).toFixed(2) + ' V'; });
+                bindRange('inLowSoc', 'lblLowSoc', function (v) { return v + ' %'; });
+                bindRange('inOverTemp', 'lblOverTemp', function (v) { return v + ' °C'; });
+                bindRange('inWhPerKm', 'lblWhPerKm', function (v) { return v + ' Wh/km'; });
+                renderHistory();
+                renderAll();
+                addLog('SYS', 'INFO', 'App initialized successfully (v11 Auto-Connect ANT+JK)');
+                if (state.autoGPS) startGPS(true);
+                tryAutoRestoreBLE();
+            } catch (e) {
+                addLog('SYS', 'ERR', 'Init: ' + e.message);
+            }
+        })();
+    </script>
+</body>
+</html>
